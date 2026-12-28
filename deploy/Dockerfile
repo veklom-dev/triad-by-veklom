@@ -4,11 +4,11 @@
 # into a minimal non-root Debian slim container (ACSC ISM Dec 2026 aligned).
 
 # --- Stage 1: Rust Core Kernel ---
-FROM rust:1.82-bookworm AS rust-builder
+FROM rust:1-bookworm AS rust-builder
 WORKDIR /src/triad-core
 COPY triad-core/Cargo.toml triad-core/Cargo.lock* ./
 COPY triad-core/src ./src
-RUN cargo build --release
+RUN cargo build --release --locked
 
 # --- Stage 2: Go Unified Daemon & CLI ---
 FROM golang:1.22-bookworm AS go-builder

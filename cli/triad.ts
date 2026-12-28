@@ -577,10 +577,15 @@ async function main(): Promise<void> {
         return;
       }
       const ismProfile = typeof flags.profile === 'string' ? flags.profile : 'ISM_SECRET';
+      const forceAnomaly = Boolean(flags['drift-fault'] || flags['force-anomaly']);
       const res = await requestJson(endpoint, '/api/audit', {
         method: 'POST',
         token,
-        body: { targetResource, ismProfile },
+        body: {
+          targetResource,
+          ismProfile,
+          ...(forceAnomaly ? { forceAnomaly: true } : {}),
+        },
       });
       console.log(JSON.stringify(res.data, null, 2));
       process.exitCode = res.ok ? 0 : 1;
