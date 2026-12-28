@@ -108,6 +108,9 @@ jobs:
           REDIS_ARGS: "--requirepass ci-ephemeral-redis-pass --maxmemory-policy noeviction"
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -115,9 +118,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: triad-rust-artifacts
-      - uses: actions/download-artifact@v4
-        with:
-          name: triad-go-artifacts
+      - name: Build triadd and triad from source (avoids flaky artifact download)
+        working-directory: triadd
+        run: |
+          mkdir -p ../bin
+          go build -trimpath -o ../bin/triadd ./cmd/triadd
+          go build -trimpath -o ../bin/triad ./cmd/triad
       - run: chmod +x bin/triad-core-mcp bin/triadd bin/triad
       - run: npm ci
       - name: Run live infrastructure integration suite
@@ -126,3 +132,37 @@ jobs:
           TRIAD_CORE_BIN: ${{ github.workspace }}/bin/triad-core-mcp
           TRIADD_BIN: ${{ github.workspace }}/bin/triadd
         run: npm run test:integration
+
+  docker-smoke:
+    name: Linux Docker Build & Health Smoke
+    runs-on: ubuntu-latest
+    needs: [node-web-and-sdks]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build deploy/Dockerfile and record image digest
+        run: |
+          docker build -f deploy/Dockerfile -t triad-by-veklom:ci .
+          docker inspect --format='IMAGE_ID={{.Id}}' triad-by-veklom:ci
+      - name: Start container, probe health endpoints, and shut down cleanly
+        run: |
+          CID=$(docker run -d --name triad-ci-smoke -p 127.0.0.1:7000:7000 \
+            -e PORT=7000 \
+            -e TRIAD_DAEMON_LISTEN=0.0.0.0:7000 \
+            -e TRIAD_KMS_PROVIDER=env-kms \
+            -e TRIAD_SESSION_HMAC_KEY=$(openssl rand -hex 32) \
+            -e TRIAD_LICENSE_VERIFY_KEY=$(openssl rand -hex 32) \
+            -e TRIAD_AUDIT_HMAC_KEY=$(openssl rand -hex 32) \
+            triad-by-veklom:ci)
+          trap 'docker rm -f triad-ci-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:7000/readyz || true)
+            if [ "$code" = "200" ]; then
+              echo "READYZ_HTTP=200 (attempt $i)"
+              curl -fsS -o /dev/null -w "ROOT_HTTP=%{http_code}\n" http://127.0.0.1:7000/
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Container failed readiness check:"
+          docker logs triad-ci-smoke
+          exit 1
