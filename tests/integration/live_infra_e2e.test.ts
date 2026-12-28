@@ -140,7 +140,7 @@ before(async () => {
   const coreOk = await engineBridge.init();
   assert.equal(coreOk, true, `triad-core-mcp failed to initialize from ${infra.coreBin}`);
 
-  ctx = createTriadApp({ kms, redisLocks, engineBridge });
+  ctx = createTriadApp({ kms, redisLocks, engineBridge, allowFaultInjection: true });
   await new Promise<void>((resolve) => {
     httpServer = ctx.app.listen(0, '127.0.0.1', () => {
       const addr = httpServer.address();

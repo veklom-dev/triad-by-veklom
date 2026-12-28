@@ -143,21 +143,32 @@ jobs:
         run: |
           docker build -f deploy/Dockerfile -t triad-by-veklom:ci .
           docker inspect --format='IMAGE_ID={{.Id}}' triad-by-veklom:ci
-      - name: Start container, probe health endpoints, and shut down cleanly
+      - name: Start container with Redis sidecar, probe health endpoints, and shut down cleanly
         run: |
-          CID=$(docker run -d --name triad-ci-smoke -p 127.0.0.1:7000:7000 \
+          REDIS_PASS=$(openssl rand -hex 16)
+          trap 'docker rm -f triad-ci-smoke triad-ci-redis >/dev/null 2>&1 || true; docker network rm triad-ci-net >/dev/null 2>&1 || true' EXIT
+          docker network create triad-ci-net
+          docker run -d --name triad-ci-redis --network triad-ci-net \
+            redis:7-alpine redis-server --requirepass "$REDIS_PASS" --maxmemory-policy noeviction
+          for i in $(seq 1 20); do
+            if docker exec triad-ci-redis redis-cli -a "$REDIS_PASS" ping 2>/dev/null | grep -q PONG; then
+              break
+            fi
+            sleep 1
+          done
+          docker run -d --name triad-ci-smoke --network triad-ci-net -p 127.0.0.1:7000:7000 \
             -e PORT=7000 \
             -e TRIAD_DAEMON_LISTEN=0.0.0.0:7000 \
+            -e REDIS_URL="redis://:${REDIS_PASS}@triad-ci-redis:6379" \
             -e TRIAD_KMS_PROVIDER=env-kms \
             -e TRIAD_SESSION_HMAC_KEY=$(openssl rand -hex 32) \
             -e TRIAD_LICENSE_VERIFY_KEY=$(openssl rand -hex 32) \
             -e TRIAD_AUDIT_HMAC_KEY=$(openssl rand -hex 32) \
-            triad-by-veklom:ci)
-          trap 'docker rm -f triad-ci-smoke >/dev/null 2>&1 || true' EXIT
+            triad-by-veklom:ci
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:7000/readyz || true)
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:7000/api/health || true)
             if [ "$code" = "200" ]; then
-              echo "READYZ_HTTP=200 (attempt $i)"
+              echo "API_HEALTH_HTTP=200 (attempt $i)"
               curl -fsS -o /dev/null -w "ROOT_HTTP=%{http_code}\n" http://127.0.0.1:7000/
               exit 0
             fi
