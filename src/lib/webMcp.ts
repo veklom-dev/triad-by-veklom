@@ -46,7 +46,7 @@ export function registerTriadWebMcp(): boolean {
         const res = await fetch('/api/health').catch(() => null);
         const health = res ? await res.json().catch(() => ({})) : { status: 'unreachable' };
         return {
-          provider: 'VEKLOM Inc. (CBCA #1846466-9, Ontario)',
+          provider: 'VEKLOM Inc. (CBCA #1846466-9 · CRA BN 731336178 RC0001 · Ontario, Canada)',
           sla: {
             shmWalUs: 1.596,
             lutGuardP99Us: 0.1,
@@ -70,10 +70,10 @@ export function registerTriadWebMcp(): boolean {
         rpc: 'https://sepolia.base.org',
         contracts: {
           TriadMerkleAnchor: '0x3B8440107BAD4901a5F23cE4fA8e1D138Fd5B09F',
-          VeklomSafetyRegistry: '0x303b164470010c49400139c2afa50bfc5a14c43a',
-          VeklomEthicalSlashingDispatcher: '0x401f0545f6d897952e215c86302b9f34d935a75e',
-          VeklomAuthorityGate: '0x42812a850685bc1ddcf1b8f552dd37b27aaf7a5b',
-          OperatorStakingFactory: '0xae7a99bf4268aac693cc6305c73fb6f87e155a59',
+          VeklomSafetyRegistry: '0xAe5739b51d325f2df74de88E22099769102e1FbE',
+          VeklomEthicalSlashingDispatcher: '0x5529DDEb6603EDa7C6e10261Be0dd40C42B6718C',
+          VeklomAuthorityGate: '0xAbA7BC2d6a2157e64F642BBF4DA6e98e0e0800a6',
+          OperatorStakingFactory: '0xd7B5F1bEC0D8E1603849fB4F273525b76eA07215',
         },
       }),
     },

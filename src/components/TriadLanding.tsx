@@ -61,25 +61,25 @@ const BASE_SEPOLIA_CONTRACTS: OnChainContract[] = [
     name: 'VeklomSafetyRegistry',
     roleEn: 'Public daily zero-loss proof & protected capital ledger',
     roleFr: 'Preuve publique quotidienne zéro perte et registre de capital protégé',
-    address: '0x303b164470010c49400139c2afa50bfc5a14c43a',
+    address: '0xAe5739b51d325f2df74de88E22099769102e1FbE',
   },
   {
     name: 'VeklomEthicalSlashingDispatcher',
     roleEn: 'Automatic financial penalty if an AI agent breaks its spend limit',
     roleFr: 'Pénalité automatique si un agent IA dépasse sa limite de dépense',
-    address: '0x401f0545f6d897952e215c86302b9f34d935a75e',
+    address: '0x5529DDEb6603EDa7C6e10261Be0dd40C42B6718C',
   },
   {
     name: 'VeklomAuthorityGate',
     roleEn: '2-of-3 human emergency stop quorum & cryptographic action gate',
     roleFr: 'Quorum humain 2 sur 3 d’arrêt d’urgence et barrière d’autorisation',
-    address: '0x42812a850685bc1ddcf1b8f552dd37b27aaf7a5b',
+    address: '0xAbA7BC2d6a2157e64F642BBF4DA6e98e0e0800a6',
   },
   {
     name: 'OperatorStakingFactory',
     roleEn: '24-hour safety bond quarantine & honest operator settlement',
     roleFr: 'Caution de sécurité de 24 h en quarantaine et règlement vérifié',
-    address: '0xae7a99bf4268aac693cc6305c73fb6f87e155a59',
+    address: '0xd7B5F1bEC0D8E1603849fB4F273525b76eA07215',
   },
 ];
 
@@ -125,10 +125,10 @@ const COPY = {
     pilotBtn: 'Book a Pilot / Request Key',
     legalHeading: 'VEKLOM Inc. — Corporate, Intellectual Property & Legal Compliance Notice',
     legalBody:
-      'VEKLOM Inc. is a Canadian federally incorporated corporation (CBCA #1846466-9, Ontario). Triad by Veklom, VEKLOM, and the VEKLOM Master Mark are proprietary trademarks and intellectual property of VEKLOM Inc. All software, compiled binaries, smart contracts, and documentation are licensed, not sold, and protected under Canadian and international copyright, trade secret, and intellectual property laws. Unauthorized copying, reverse engineering, or resale is strictly prohibited.',
+      'VEKLOM Inc. is a Canadian federally incorporated corporation (CBCA #1846466-9, Ontario · CRA BN 731336178 RC0001). Triad by Veklom, VEKLOM, and the VEKLOM Master Mark are proprietary trademarks and intellectual property of VEKLOM Inc. All software, compiled binaries, smart contracts, and documentation are licensed, not sold, and protected under Canadian and international copyright, trade secret, and intellectual property laws. Unauthorized copying, reverse engineering, or resale is strictly prohibited.',
     privacyBody:
       'Privacy, Data Sovereignty & Assurance Boundary (PIPEDA / Quebec Law 25): Triad is engineered for local-first, customer-controlled deployment. VEKLOM Inc. does not collect, sell, or train AI models on customer telemetry or operational data. Base Sepolia testnet contracts are provided for public verification and pilot testing; production financial or classified deployments require an executed Enterprise Master Services Agreement (MSA) and real hardware KMS/HSM attestation.',
-    copyright: '© 2026 VEKLOM Inc. (CBCA #1846466-9, Ontario). All Rights Reserved.',
+    copyright: '© 2026 VEKLOM Inc. (CBCA #1846466-9 · CRA BN 731336178 RC0001 · Ontario, Canada). All Rights Reserved.',
   },
   'fr-CA': {
     navCta: 'Essayer la démo',
@@ -171,10 +171,10 @@ const COPY = {
     pilotBtn: 'Demander un projet pilote',
     legalHeading: 'VEKLOM Inc. — Avis corporatif, propriété intellectuelle et conformité légale',
     legalBody:
-      'VEKLOM Inc. est une société par actions fédérale canadienne (LCSA / CBCA n° 1846466-9, Ontario). Triad par Veklom, VEKLOM et l’emblème officiel VEKLOM sont des marques et propriétés intellectuelles exclusives de VEKLOM Inc. Tous les logiciels, binaires compilés, contrats intelligents et documents sont concédés sous licence, non vendus, et protégés par les lois canadiennes et internationales sur le droit d’auteur et les secrets commerciaux.',
+      'VEKLOM Inc. est une société par actions fédérale canadienne (LCSA / CBCA n° 1846466-9, Ontario · NE ARC 731336178 RC0001). Triad par Veklom, VEKLOM et l’emblème officiel VEKLOM sont des marques et propriétés intellectuelles exclusives de VEKLOM Inc. Tous les logiciels, binaires compilés, contrats intelligents et documents sont concédés sous licence, non vendus, et protégés par les lois canadiennes et internationales sur le droit d’auteur et les secrets commerciaux.',
     privacyBody:
       'Confidentialité, souveraineté des données et limite d’assurance (LPRPDE / Loi 25 du Québec) : Triad est conçu pour un déploiement local sous contrôle exclusif du client. VEKLOM Inc. ne collecte, ne vend ni n’entraîne de modèles IA sur vos données opérationnelles. Les contrats sur le réseau de test Base Sepolia servent à la vérification publique; tout déploiement financier ou classifié en production requiert un contrat-cadre d’entreprise (MSA) et une attestation matérielle KMS/HSM réelle.',
-    copyright: '© 2026 VEKLOM Inc. (LCSA / CBCA n° 1846466-9, Ontario). Tous droits réservés.',
+    copyright: '© 2026 VEKLOM Inc. (LCSA / CBCA n° 1846466-9 · NE ARC 731336178 RC0001 · Ontario, Canada). Tous droits réservés.',
   },
 } as const;
 
@@ -731,9 +731,17 @@ triad health --endpoint http://127.0.0.1:7000 --json`}
               <span className="font-semibold text-slate-200">{t.legalHeading}</span>
             </div>
             <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+              <a
+                href="http://ised-isde.canada.ca/cc/lgcy/fdrlCrpDtls.html?corpId=18464669&locale=en_CA"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#22D3EE] hover:underline"
+              >
+                Corporations Canada #18464669
+              </a>
               <a href="/.well-known/security.txt" className="hover:text-[#22D3EE]">security.txt</a>
               <a href="/.well-known/agent.json" className="hover:text-[#22D3EE]">agent.json</a>
-              <a href="/llms.txt" className="hover:text-[#22D3EE]">llms.txt</a>
+              <a href="mailto:anthony@veklom.com" className="hover:text-[#22D3EE]">anthony@veklom.com</a>
               <a href="mailto:legal@veklom.com" className="hover:text-[#22D3EE]">legal@veklom.com</a>
               <a href="mailto:security@veklom.com" className="hover:text-[#22D3EE]">security@veklom.com</a>
             </div>
