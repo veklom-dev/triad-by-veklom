@@ -20,7 +20,8 @@ param(
     [string]$PfxPath = $env:TRIAD_SIGN_PFX,
     [string]$PfxPasswordEnv = "TRIAD_SIGN_PFX_PASSWORD",
     [string]$TimestampUrl = "http://timestamp.digicert.com",
-    [switch]$RequireSign
+    [switch]$RequireSign,
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = "Stop"
@@ -32,7 +33,7 @@ if (Test-Path $BundleDir) {
 }
 New-Item -ItemType Directory -Force -Path $BundleDir | Out-Null
 
-$Folders = @("bin", "lib", "dist", "sdks", "deploy", "docs", "compliance")
+$Folders = @("bin", "lib", "dist", "sdks", "deploy", "docs", "compliance", "windows-native", "gcloud-native")
 foreach ($folder in $Folders) {
     $src = Join-Path $RepoRoot $folder
     if (Test-Path $src) {
@@ -84,6 +85,14 @@ if ($WantSign) {
         & $SignToolPath @args
         if ($LASTEXITCODE -ne 0) {
             throw "signtool.exe failed on $($target.FullName) with exit code $LASTEXITCODE"
+        }
+        & $SignToolPath verify /pa /v $target.FullName
+        if ($LASTEXITCODE -ne 0) {
+            throw "signtool.exe verify /pa /v failed on $($target.FullName) with exit code $LASTEXITCODE"
+        }
+        $sig = Get-AuthenticodeSignature -FilePath $target.FullName
+        if ($sig.Status -ne "Valid") {
+            throw "Post-sign Authenticode verification failed on $($target.FullName): Status=$($sig.Status)"
         }
         $SignedCount++
     }

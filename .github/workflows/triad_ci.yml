@@ -18,10 +18,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Run Rust unit & FFI tests
         working-directory: triad-core
-        run: cargo test --locked || cargo test
+        run: cargo test --locked
       - name: Build release binary and C-ABI libraries
         working-directory: triad-core
-        run: cargo build --release
+        run: cargo build --release --locked
       - name: Stage Rust artifacts
         run: |
           mkdir -p bin lib

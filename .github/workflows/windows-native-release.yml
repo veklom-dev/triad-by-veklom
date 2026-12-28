@@ -23,8 +23,8 @@ jobs:
       - name: Build Rust Core & SHM-WAL Ring
         working-directory: triad-core
         run: |
-          cargo test --release --test shm_wal_falsification -- --nocapture
-          cargo build --release --bin triad-core-mcp
+          cargo test --release --locked --test shm_wal_falsification -- --nocapture
+          cargo build --release --locked --bin triad-core-mcp
           New-Item -ItemType Directory -Force -Path ..\bin | Out-Null
           Copy-Item target\release\triad-core-mcp.exe ..\bin\triad-core-mcp.exe -Force
 
