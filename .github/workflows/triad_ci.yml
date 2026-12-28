@@ -63,6 +63,13 @@ jobs:
           mkdir -p ../bin
           go build -trimpath -o ../bin/triadd ./cmd/triadd
           go build -trimpath -o ../bin/triad ./cmd/triad
+      - name: Build and run C++20 SDK example against libtriad_core
+        run: |
+          g++ -std=c++20 -O2 -Wall -Wextra \
+            -I sdks/cpp/include -I triadd/include \
+            sdks/cpp/src/example.cpp lib/libtriad_core.a \
+            -lm -ldl -lpthread -o /tmp/triad_cpp_example
+          /tmp/triad_cpp_example
       - uses: actions/upload-artifact@v4
         with:
           name: triad-go-artifacts
