@@ -1,0 +1,39 @@
+# Triad by Veklom — Production Deployment Configuration Template
+# ACSC ISM December 2026 Compliant (SECRET / TOP SECRET)
+# NEVER commit real secrets or passcodes to source control.
+
+daemon:
+  listen: "127.0.0.1:7000"
+  web_dir: "/opt/triad/dist"
+  core_bin: "/opt/triad/bin/triad-core-mcp"
+  sqlite_wal_path: "/var/lib/triad/triad_engine.db"
+  trusted_proxies: "127.0.0.1/32"
+
+redis:
+  # Use rediss:// with TLS 1.3 and --maxmemory-policy noeviction in production
+  url_env: "REDIS_URL"
+
+kms:
+  # Supported fail-closed providers: env-kms | http-kms | pkcs11-hsm
+  # Classified SECRET / TOP SECRET deployments MUST use http-kms (mTLS) or pkcs11-hsm
+  provider_env: "TRIAD_KMS_PROVIDER"
+  http_kms:
+    endpoint_env: "TRIAD_KMS_ENDPOINT"
+    auth_token_env: "TRIAD_KMS_AUTH_TOKEN"
+    session_key_id_env: "TRIAD_KMS_KEY_ID_SESSION"
+    license_key_id_env: "TRIAD_KMS_KEY_ID_LICENSE"
+    mtls_client_cert_env: "TRIAD_KMS_CLIENT_CERT"
+    mtls_client_key_env: "TRIAD_KMS_CLIENT_KEY"
+    mtls_ca_cert_env: "TRIAD_KMS_CA_CERT"
+  pkcs11_hsm:
+    module_env: "TRIAD_HSM_MODULE"
+    slot_env: "TRIAD_HSM_SLOT"
+    key_label_env: "TRIAD_HSM_KEY_LABEL"
+    pin_file_env: "TRIAD_HSM_PIN_FILE"
+    bridge_bin_env: "TRIAD_HSM_BRIDGE_BIN"
+
+compliance:
+  baseline: "ACSC ISM December 2026"
+  oscal_profiles:
+    - "compliance/oscal/ISM_SECRET-baseline_profile_1890dea0.yaml"
+    - "compliance/oscal/ISM_TOP_SECRET-baseline_profile_69dcca16.yaml"

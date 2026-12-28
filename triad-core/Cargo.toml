@@ -1,0 +1,22 @@
+[package]
+name = "triad-core"
+version = "2.0.0"
+edition = "2021"
+description = "Triad Platform / SEKED Universal Governance Kernel — Kelvin-Voigt twin, Sparse-Dirty BLAKE3 Merkle DAG, SEKED 23B Int16 wire kernel, and MCP JSON-RPC 2.0 daemon"
+license = "PROPRIETARY"
+
+[lib]
+name = "triad_core"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "triad-core-mcp"
+path = "src/bin/triad_core_mcp.rs"
+
+[dependencies]
+blake3 = "1.5"
+crc32c = "0.6"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"

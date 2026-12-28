@@ -1,0 +1,12 @@
+{
+  "name": "Triad by Veklom",
+  "version": "2.0.0",
+  "description": "Triad Platform / SEKED Universal Governance Kernel — production MDA client product unifying 3D Kelvin-Voigt spatial telemetry, sharded atomic Redis concurrency, BLAKE3 Sparse-Dirty Merkle DAG verification, and ACSC ISM December 2026 (SECRET & TOP SECRET) 3-Persona audit governance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "TRIAD_KELVIN_VOIGT_CORE",
+    "SHARDED_REDIS_CONCURRENCY",
+    "SEKED_GOVERNANCE_KERNEL",
+    "ACSC_ISM_2026_12_AUDIT_LEDGER"
+  ]
+}

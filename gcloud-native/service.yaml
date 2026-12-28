@@ -1,0 +1,55 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: triad-by-veklom
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/launch-stage: GA
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - image: northamerica-northeast1-docker.pkg.dev/PROJECT_ID/veklom/triad-by-veklom:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: TRIAD_KMS_PROVIDER
+              value: "env-kms"
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: triad-redis-url
+                  key: latest
+            - name: TRIAD_SESSION_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: triad-session-hmac-key
+                  key: latest
+            - name: TRIAD_LICENSE_VERIFY_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: triad-license-verify-key
+                  key: latest
+            - name: TRIAD_AUDIT_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: triad-audit-hmac-key
+                  key: latest
+          resources:
+            limits:
+              cpu: "2"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080

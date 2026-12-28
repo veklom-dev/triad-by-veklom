@@ -1,0 +1,128 @@
+name: Triad CI & ISM Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rust-core:
+    name: Rust Kernel (triad-core)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust unit & FFI tests
+        working-directory: triad-core
+        run: cargo test --locked || cargo test
+      - name: Build release binary and C-ABI libraries
+        working-directory: triad-core
+        run: cargo build --release
+      - name: Stage Rust artifacts
+        run: |
+          mkdir -p bin lib
+          cp triad-core/target/release/triad-core-mcp bin/
+          cp triad-core/target/release/libtriad_core.a lib/
+          cp triad-core/target/release/libtriad_core.so lib/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triad-rust-artifacts
+          path: |
+            bin/triad-core-mcp
+            lib/libtriad_core.a
+            lib/libtriad_core.so
+
+  go-triadd:
+    name: Go Daemon & CLI (triadd + triad)
+    runs-on: ubuntu-latest
+    needs: [rust-core]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: triad-rust-artifacts
+      - name: Run Go unit tests (native + race detector)
+        working-directory: triadd
+        run: go test -race -count=1 ./...
+      - name: Run Go CGO FFI tests against libtriad_core
+        working-directory: triadd
+        env:
+          CGO_ENABLED: '1'
+          LD_LIBRARY_PATH: ${{ github.workspace }}/lib
+        run: go test -count=1 -tags triad_cgo -v ./pkg/triad
+      - name: Build triadd and triad binaries
+        working-directory: triadd
+        run: |
+          mkdir -p ../bin
+          go build -trimpath -o ../bin/triadd ./cmd/triadd
+          go build -trimpath -o ../bin/triad ./cmd/triad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triad-go-artifacts
+          path: |
+            bin/triadd
+            bin/triad
+
+  node-web-and-sdks:
+    name: Node Web Console, Security Tests & SDKs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Typecheck TypeScript SDK
+        run: npx tsc -p sdks/typescript/tsconfig.json --noEmit
+      - name: Run Python SDK unit tests
+        env:
+          PYTHONPATH: sdks/python
+        run: python3 -m unittest discover -s sdks/python/tests -v
+
+  live-integration:
+    name: Live Infrastructure E2E (Redis + Rust + Go + Node)
+    runs-on: ubuntu-latest
+    needs: [rust-core, go-triadd, node-web-and-sdks]
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli -a ci-ephemeral-redis-pass ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+        env:
+          REDIS_ARGS: "--requirepass ci-ephemeral-redis-pass --maxmemory-policy noeviction"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: triad-rust-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: triad-go-artifacts
+      - run: chmod +x bin/triad-core-mcp bin/triadd bin/triad
+      - run: npm ci
+      - name: Run live infrastructure integration suite
+        env:
+          REDIS_URL: redis://:ci-ephemeral-redis-pass@127.0.0.1:6379
+          TRIAD_CORE_BIN: ${{ github.workspace }}/bin/triad-core-mcp
+          TRIADD_BIN: ${{ github.workspace }}/bin/triadd
+        run: npm run test:integration

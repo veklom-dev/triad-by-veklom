@@ -1,0 +1,50 @@
+name: Triad Windows Native Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-windows-native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Build Rust Core & SHM-WAL Ring
+        working-directory: triad-core
+        run: |
+          cargo test --release --test shm_wal_falsification -- --nocapture
+          cargo build --release --bin triad-core-mcp
+          New-Item -ItemType Directory -Force -Path ..\bin | Out-Null
+          Copy-Item target\release\triad-core-mcp.exe ..\bin\triad-core-mcp.exe -Force
+
+      - name: Build Go triadd & triad CLI
+        working-directory: triadd
+        run: |
+          go test -count=1 ./...
+          go build -o ..\bin\triadd.exe .\cmd\triadd
+          go build -o ..\bin\triad.exe .\cmd\triad
+
+      - name: Build Frontend & Package Release
+        run: |
+          npm ci
+          npm run build
+          powershell -ExecutionPolicy Bypass -File .\scripts\package-release.ps1 -Version "${{ github.ref_name }}" -SkipBuild
+
+      - name: Upload Windows Native Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: triad-windows-native-${{ github.ref_name }}
+          path: |
+            release/
+            windows-native/

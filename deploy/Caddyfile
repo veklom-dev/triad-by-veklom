@@ -1,0 +1,35 @@
+# Triad by Veklom — Hardened TLS 1.3 Reverse Proxy (Caddy 2)
+# Enforces TLS 1.3 minimum, HSTS, SSE zero-buffer flush, and WebSocket upgrade passthrough.
+
+{$TRIAD_DOMAIN} {
+    tls {
+        protocols tls1.3
+    }
+
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    # SSE stream: disable response buffering so events flush immediately
+    handle /api/stream {
+        reverse_proxy triadd:7000 {
+            flush_interval -1
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+
+    # All API, WebSocket (/api/ws/telemetry), MCP, discovery, and SPA Web Console traffic
+    handle {
+        reverse_proxy triadd:7000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-Host {host}
+        }
+    }
+}

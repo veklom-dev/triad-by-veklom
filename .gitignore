@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+data/
+logs/
+release/
+triad-core/target/
+contracts/cache/
+contracts/out/
+windows-native/*.dpapi.json
+bin/*.exe
+lib/*.dll
+lib/*.a
+

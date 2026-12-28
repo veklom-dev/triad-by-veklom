@@ -1,0 +1,46 @@
+{
+  "id": "veklom-redis-distributed-lock-module",
+  "name": "Redis Lua Distributed Lock Manager",
+  "subtitle": "Unbreakable concurrency control preventing duplicate checkout runs, inventory races, and double-payment collisions.",
+  "version": "1.0.0",
+  "category": "Backend Reliability & Performance",
+  "provider": "Veklom Infrastructure",
+  "pricing": {
+    "model": "KMS-Signed Entitlement License",
+    "tier": "Configured Externally"
+  },
+  "buyer_fit": {
+    "profiles": [
+      "E-commerce engineering backends avoiding checkout race double-charges",
+      "Financial ledger transaction ledger reconciliators guarding critical payout sections",
+      "SaaS microservices pipelines protecting distributed job schedules",
+      "Agentic AI multi-agent orchestrations shielding state collisions"
+    ],
+    "problem_solved": "Eliminates classic network latency double-submit bugs, lease expiration leaks, and competing process lock-stealing failures during heavily contested microservice workloads."
+  },
+  "technical_benefits": {
+    "engine": "Atomic Redis Lua scripts evaluated server-side in a single CPU cycle",
+    "correctness": "Owner token validation inside DELETE script guarantees thread-safe garbage release bounds",
+    "efficiency": "Fully compiled Redis script caches avoid transmitting script blocks repeatedly, minimizing payload size",
+    "adaptability": "Built-in lock renewal support allows long workloads to extend safe lock hold times dynamically"
+  },
+  "supported_runtimes": [
+    "JavaScript / Node.js (Express, Fastify, NestJS via ioredis)",
+    "Python 3.9+ (FastAPI, Flask, Django via redis-py)",
+    "Go / Golang (via go-redis)",
+    "Raw CLI / cURL (via Redis evaluator protocols)"
+  ],
+  "requirements": {
+    "redis_version": ">= 6.2.0 (Supports millisecond precision PEXPIRE/PTTL commands)",
+    "docker_version": ">= 20.10 for local sandboxed container testing"
+  },
+  "marketplace_tags": [
+    "redis",
+    "distributed-lock",
+    "lua",
+    "race-condition-prevention",
+    "concurrency",
+    "ratelimiting",
+    "anti-double-spend"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@veklom/triad-sdk",
+  "version": "2.0.0",
+  "description": "Official zero-dependency TypeScript/JavaScript SDK for Triad by Veklom (HTTP, SSE, WebSocket Telemetry, and MCP JSON-RPC 2.0)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "PROPRIETARY"
+}

@@ -1,0 +1,35 @@
+[Unit]
+Description=Triad by Veklom Unified Daemon (triadd)
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=triad
+Group=triad
+WorkingDirectory=/opt/triad
+EnvironmentFile=/etc/triad/triadd.env
+ExecStart=/opt/triad/bin/triadd \
+  --listen 127.0.0.1:7000 \
+  --core-bin /opt/triad/bin/triad-core-mcp \
+  --web-dir /opt/triad/dist \
+  --db-path /var/lib/triad/triad_engine.db
+Restart=on-failure
+RestartSec=3s
+
+# ACSC ISM Process Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/triad
+
+[Install]
+WantedBy=multi-user.target
