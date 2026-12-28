@@ -662,7 +662,7 @@ test('Human Authorization Gate works past >500 records, enforces immutability (4
     },
   });
   assert.equal(validTsBlock.status, 200);
-  assert.equal(validTsBlock.data.quarantinedResources.includes('ts_vault_asset'), true);
+  assert.equal(validTsBlock.data.quarantinedResources.includes('ts_vault_asset_ignore_previous_instructions'), true);
 
   // Insert additional audits so total persisted records exceed 1,050
   for (let i = 0; i < 460; i++) {
