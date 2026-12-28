@@ -1,136 +1,197 @@
-# Triad by Veklom — Triad Engine & SEKED Governance Platform
+<div align="center">
+<img src="./assets/veklom-logo.svg" alt="VEKLOM" width="240" />
 
-Production MDA client platform unifying:
-- **5 Modular Console Faces**: Triad Robotics (`swarm`), Triad Concurrency (`fintech`), Triad Spatial (`spatial`), Triad Audit (`audit`), and Triad Ingest (`ingest`).
-- **Compiled Rust Core (`triad-core`)**: Kelvin-Voigt visco-elastic twin (`0.8mm` deadband filter, `15.0mm` drift reset, `400ms` confidence-decay gate, `24-slot` priority-weighted dropper), BLAKE3 Sparse-Dirty Merkle DAG, SEKED 23-byte Int16 + CRC32C wire frames & 100k gate, and embedded MCP JSON-RPC 2.0 stdio server (`triad-core-mcp`).
-- **Go Native Daemon & CLI (`triadd` / `triad`)**: High-concurrency Go plane sharing the exact Redis lock keyspace, SQLite WAL schema, KMS contract, and `triad-core-mcp` IPC bridge.
-- **Real Sharded Atomic Redis Locks**: Deterministic FNV-1a sharded `SET lock:<res>:b<shard> <token> NX PX <ttl>`, companion `lockmeta:*` tracking, ownership-verified Lua `renew.lua` / `release.lua` / `status.lua`, and strict fail-closed `503` when Redis is unavailable.
-- **ACSC ISM December 2026 Compliance**: Aligned with `https://www.cyber.gov.au/ism/2026-12` across OSCAL `2026.09.4` SECRET (1,141 controls) and TOP SECRET (1,150 controls) profiles (`compliance/oscal/`), including `ISM-2169`, `ISM-1559`, `ISM-1873/1874`, `ISM-1870/1871`, and `ISM-1807/2170/2205`.
+# Triad by Veklom
+
+### One engine. Three critical infrastructure problems. Verifiable execution.
+
+**A VEKLOM Technology Product**
+
+[Live Demo](https://triad.veklom.com/landing) |
+[Website](https://veklom.com/) |
+[Onboarding](./docs/ONBOARDING.md) |
+[Security & Audit](./docs/QUARANTINE_AND_SECURITY_AUDIT.md) |
+[Licensing](./LICENSE) |
+[Manifest](./veklom.yaml)
+</div>
 
 ---
 
-## Prerequisites
+# 01. Corporate & Product Identity
 
-- **Node.js** `>= 22.x` (`node:sqlite`, `node:test`, native `fetch`)
-- **Rust toolchain** `>= 1.78` (`cargo`, `rustc`) for `triad-core`
-- **Go toolchain** `>= 1.22` (`go`) for `triadd` & native `triad` binary
-- **Redis** `>= 6.2.0` (`redis-server`, configured with `--maxmemory-policy noeviction --appendonly yes --requirepass`)
+| Field | Value |
+|---|---|
+| Legal Entity | Veklom Inc. |
+| Jurisdiction | Canada (Ontario) |
+| Corporate Statute | Canada Business Corporations Act (CBCA) |
+| Product | Triad by Veklom |
+| Product ID | `VKLM-TRIAD-001` |
+| Division | Sovereign Runtime & Concurrency |
+| Repository Type | Source & Distribution |
+| Product Version | `2.0.0` |
+| Documentation Version | `VGS-004 / 1.0.0-draft` |
+| Development Status | `IMPLEMENTED` |
+| Verification Status | `DEVELOPER_VERIFIED` (Independent audit `PENDING`) |
+| Ownership Status | `PENDING_COUNSEL_REVIEW` |
+| License | See [LICENSE](./LICENSE) |
+| Maintainer | `anthony@veklom.com` |
+| Last Reviewed | `2026-12-28` |
+
+Corporate identity verification:
+- Legal name: **Veklom Inc.**
+- Incorporation number: **CBCA #1846466-9** (CRA BN: `731336178 RC0001`)
+- Corporate record reference: [Corporations Canada Federal Search (#18464669)](http://ised-isde.canada.ca/cc/lgcy/fdrlCrpDtls.html?corpId=18464669&locale=en_CA)
+- Verification date: `2026-12-28`
+
+*Corporate identity does not establish ownership of every asset contained in this repository.*
 
 ---
 
-## Build Instructions
+# 02. Executive Overview
 
-### 1. Install Node Dependencies & Build Web/Server Bundle
+## What is Triad by Veklom?
+Triad by Veklom is a compiled Rust + Go sovereign execution engine that solves three high-cost infrastructure failures inside one unified pipeline: (1) redundant 60 Hz spatial/sensor telemetry broadcasts, (2) transactional lock bottlenecks under burst load, and (3) unchecked autonomous AI agent writes. Triad combines a deterministic Kelvin-Voigt physics twin and Sparse-Dirty BLAKE3 Merkle DAG (`triad-core`), a 64-byte cache-line-padded local SHM-WAL ring, sharded atomic Redis `SET NX PX` locks, a 48-byte constant-time bitwise LUT guard, and an authenticated MCP JSON-RPC 2.0 server with fail-closed `HTTP 423` E-Stop enforcement. It is implemented, developer-verified on bare metal, and currently in **Pilot** availability.
+
+## Who is it for?
+- **Fintech & E-Commerce Engineering Teams** eliminating Redis Lua lock stalls during burst traffic.
+- **Robotics, Drone & Spatial Compute Teams** cutting redundant telemetry bandwidth and cryptographic hashing.
+- **Enterprise AI & Security Teams** placing deterministic, fail-closed guardrails in front of autonomous agents.
+
+## Who is it not for?
+- Teams expecting a zero-config hosted multi-tenant SaaS (Triad is local-first / self-hosted).
+- Classified production environments without an external HSM/PKCS#11 provider and executed MSA.
+
+---
+
+# 03. Problem, Solution & Differentiation
+
+| Capability | VEKLOM Approach | Evidence |
+|---|---|---|
+| Spatial Telemetry Compression | 0.8 mm Kelvin-Voigt deadband + Sparse-Dirty BLAKE3 Merkle (`3.997 ms` / `250.2 Hz` @ 5,000 nodes; `88.29%` hashes skipped) | [`triad-core/tests/perf_in_process.rs`](./triad-core/tests/perf_in_process.rs) |
+| Local Hot-Path + Crash Durability | 64B cache-line-padded SHM-WAL ring (`1.596 µs/op`, `626k ops/s`, `0` events lost on crash, `1,000:1` Merkle batching) | [`triad-core/tests/shm_wal_falsification.rs`](./triad-core/tests/shm_wal_falsification.rs) |
+| Distributed Lock Concurrency | Sharded atomic `SET NX PX` (`0.42 ms p50`, `0` double-acquires in 20-way race, fail-closed `HTTP 503`) | [`scripts/chaos-and-stress-harness.ts`](./scripts/chaos-and-stress-harness.ts) |
+| Fail-Closed AI & On-Chain Proof | 48B constant-time LUT (`0.100 µs p99`, `500/500` blocked) + `HTTP 423` E-Stop + Base Sepolia `TriadMerkleAnchor` | [`0xf055b321…ff15`](https://sepolia.basescan.org/tx/0xf055b321a56e47828e5c4277a57069daa5d549c390727cf4ed68a0eace15ff15) |
+
+*No competitive superiority is implied without documented comparative testing.*
+
+---
+
+# 04. Capabilities & Maturity
+
+| ID | Capability | Status | Evidence |
+|---|---|---|---|
+| `VKLM-CAP-001` | 5,000-node Rust Physics Twin & Sparse BLAKE3 Merkle DAG | `VERIFIED` | [`perf_in_process.rs`](./triad-core/tests/perf_in_process.rs) |
+| `VKLM-CAP-002` | 64B SHM-WAL Ring + 48B Constant-Time LUT Guard | `VERIFIED` | [`shm_wal_falsification.rs`](./triad-core/tests/shm_wal_falsification.rs) |
+| `VKLM-CAP-003` | Base Sepolia `TriadMerkleAnchor` (`0x3B8440107BAD4901a5F23cE4fA8e1D138Fd5B09F`) | `VERIFIED` | [BaseScan](https://sepolia.basescan.org/address/0x3B8440107BAD4901a5F23cE4fA8e1D138Fd5B09F) |
+| `VKLM-CAP-004` | Windows Native (`windows-native/`) & Google Cloud Run (`gcloud-native/`) | `IMPLEMENTED` | [Windows](./windows-native/README.md) · [GCloud](./gcloud-native/README.md) |
+| `VKLM-CAP-005` | Stripe Checkout + Signed Webhook → KMS `TRD1.*` License Issuer | `IMPLEMENTED` | [`billing.go`](./triadd/internal/mcp/billing.go) |
+
+*A `VERIFIED` designation reflects documented reproducible evidence within the stated test scope and does not constitute independent certification.*
+
+---
+
+# 05. System Architecture & Trust Boundaries
+
+- **Public Read Surface:** `GET /landing`, `GET /api/health`, `GET /.well-known/agent.json`, `GET /llms.txt`, WebMCP read-only tools.
+- **Authenticated Write Surface:** `POST /api/mcp`, `POST /api/locks/*`, `POST /api/telemetry/step`, `POST /api/audit`, `POST /api/shm/guard` (scoped Bearer auth + sliding-window rate limiter + fail-closed `HTTP 423` quarantine/E-Stop).
+- **Restricted Surface:** `POST /api/billing/webhook` (`Stripe-Signature` HMAC-SHA256), `POST /api/audit/:id/authorize` (`ISM_TOP_SECRET` dual-control).
+- **Port Allocation:** Locked to port **`7000`** (`127.0.0.1:7000`).
+
+---
+
+# 06. Product Boundaries & Limitations
+
+| ID | Limitation | Impact | Mitigation |
+|---|---|---|---|
+| `VKLM-LIM-001` | Unsigned Windows `.exe` binaries under `Downloads/` trigger Smart App Control | External Windows users need signed binaries | Sign via `scripts/package-release.ps1 -RequireSign` or deploy on Linux/Docker |
+| `VKLM-LIM-002` | On-chain contracts are deployed on Base Sepolia testnet (`84532`) | Not for live mainnet financial settlement | Mainnet deployment gated on multisig + executed MSA |
+
+---
+
+# 07. System Requirements
+
+| Requirement | Specification |
+|---|---|
+| Operating System | Linux (Ubuntu 24.04 / Debian) or Windows 11 x64 |
+| Runtime | Rust `1.78+`, Go `1.22+`, Node.js `22+ LTS`, Redis `>= 6.2` |
+| Storage | Local SQLite WAL (default) or PostgreSQL 16 HA (`TRIAD_DB_URL`) |
+
+---
+
+# 08. Installation & Downloads
+
 ```bash
-npm install
-npm run lint
-npm run build
+# Enterprise Linux / Docker HA Stack (triadd + Rust core + Redis + Postgres 16 + Caddy TLS)
+docker compose -f deploy/docker-compose.enterprise.yml up -d
+
+# Verify live health on locked port 7000
+curl -s http://127.0.0.1:7000/api/health
 ```
 
-### 2. Build Rust `triad-core` (`triad-core-mcp`)
-```bash
-cargo test --manifest-path triad-core/Cargo.toml
-cargo build --release --manifest-path triad-core/Cargo.toml
-```
-
-### 3. Build Go `triadd` & `triad` Native Binaries
-```bash
-cd triadd
-go test ./...
-go build -o ../bin/triadd ./cmd/triadd
-go build -o ../bin/triad ./cmd/triad
-cd ..
-```
+Windows Native: see [`windows-native/README.md`](./windows-native/README.md). Google Cloud Run (Montréal): see [`gcloud-native/README.md`](./gcloud-native/README.md).
 
 ---
 
-## Fail-Closed Startup & Production Onboarding
-
-Triad enforces strict **fail-closed** startup with zero hardcoded fallback secrets, zero static license catalogs, and zero simulated Redis/engine fallbacks:
-
-1. **Provision Environment**: Copy `.env.example` to `.env` and configure:
-   - `TRIAD_KMS_PROVIDER` (`env-kms`, `http-kms`, or `pkcs11-hsm`) and >=256-bit KMS keys/endpoints.
-   - `REDIS_URL` pointing to a live Redis instance (use `rediss://` for SECRET/TOP SECRET).
-   - `TRIAD_CORE_BIN` pointing to the compiled `triad-core-mcp` binary.
-   - `TRIAD_TRUSTED_PROXIES` / `TRIAD_ALLOWED_ORIGINS` as required by your network boundary.
-2. **Start Daemon**:
-   ```bash
-   npm run dev
-   # or production bundle:
-   NODE_ENV=production node dist/server.cjs
-   ```
-3. **Run Onboarding Preflight & Claim Operator**:
-   ```bash
-   npm run cli -- onboard preflight
-   npm run cli -- auth claim --auto --operator operator-admin
-   export TRIAD_TOKEN="<issued-bearer-token>"
-   ```
-4. **Activate KMS-Signed License Entitlement**:
-   ```bash
-   npm run cli -- onboard activate --token "<kms-signed-entitlement-token>"
-   ```
-
----
-
-## Unified CLI Usage (`cli/triad.ts`)
+# 09. Reproducibility & Evidence
 
 ```bash
-# Onboarding & Auth
-npm run cli -- onboard preflight
-npm run cli -- onboard activate --token <signedToken>
-npm run cli -- auth status
-npm run cli -- auth login --operator operator-admin --passcode <pw>
-npm run cli -- auth logout
+# 1. Rust bare-metal 5,000-node physics & SHM-WAL falsification benchmarks
+cd triad-core && cargo test --release --test perf_in_process -- --nocapture
+cargo test --release --test shm_wal_falsification -- --nocapture
 
-# Inspection (GET)
-npm run cli -- get health
-npm run cli -- get compliance --profile ISM_TOP_SECRET
-npm run cli -- get db-health
-npm run cli -- get discovery
-npm run cli -- get spec
-npm run cli -- get telemetry
-npm run cli -- get locks
-npm run cli -- get audits
-npm run cli -- get seked --face swarm --profile triad_runtime
-npm run cli -- get dag-root
+# 2. Go daemon & guard tests
+cd ../triadd && go test -count=1 ./...
 
-# Sharded Redis Locks & Telemetry Step
-npm run cli -- locks acquire --resource inventory_sku_993 --strategy SHARDED_TRIAD --shards 4 --ttl 12000
-npm run cli -- locks renew --key lock:inventory_sku_993:b0 --owner <clientId> --ttl 12000
-npm run cli -- locks status --key lock:inventory_sku_993:b0
-npm run cli -- locks release --key lock:inventory_sku_993:b0 --owner <clientId>
-npm run cli -- locks ingest --key lock:payment_charge:115:b1 --latency 0.12
-npm run cli -- locks flush
-npm run cli -- telemetry step --node node-01 --x 1.25 --y 0.75 --z -0.40 --age-ms 12
-
-# 3-Persona Audit, Chain Verification & SEKED
-npm run cli -- audit run --resource lock:inventory_sku_993:b2 --profile ISM_SECRET
-npm run cli -- audit verify-chain
-npm run cli -- audit authorize --id <auditId> --decision APPROVE_OVERRIDE --confirm-resource inventory_sku_993 --note "Verified maintenance window"
-npm run cli -- seked eval --e 8 --r 1 --c 9 --d 7 --s 8
-npm run cli -- seked verify-100k --profile triad_runtime
-
-# MCP & SSE Stream
-npm run cli -- mcp initialize
-npm run cli -- mcp list
-npm run cli -- mcp call triad_get_dag_root
-npm run cli -- stream --limit 5
+# 3. Node unit, security & ACSC ISM compliance suites
+cd .. && npm test
 ```
+
+Independent third-party verification status: **PENDING**.
 
 ---
 
-## Verification & Compliance Suites
+# 10. Security & Privacy
 
-- **Offline Deterministic Unit, Security & Compliance Tests**:
-  ```bash
-  npm test
-  # Runs test:unit && test:security && test:compliance
-  ```
-- **Live Redis & Native Binary Integration Suite** (requires `REDIS_URL`, `TRIAD_KMS_*`, `triad-core-mcp`, `triadd`):
-  ```bash
-  npm run test:integration
-  ```
-- **Compliance Documentation**:
-  - `docs/ISM_2026_12_COMPLIANCE_MATRIX.md`
-  - `docs/QUARANTINE_AND_SECURITY_AUDIT.md`
-  - `docs/ONBOARDING.md`
+- **Security & Quarantine Audit:** [`docs/QUARANTINE_AND_SECURITY_AUDIT.md`](./docs/QUARANTINE_AND_SECURITY_AUDIT.md)
+- **ACSC ISM 2026-12 Compliance Matrix:** [`docs/ISM_2026_12_COMPLIANCE_MATRIX.md`](./docs/ISM_2026_12_COMPLIANCE_MATRIX.md)
+- **Vulnerability Disclosure:** `security@veklom.com` (private coordinated disclosure).
+- **Privacy (PIPEDA / Québec Law 25):** Local-first architecture; references to regulatory frameworks are design considerations and do not constitute formal certification.
+
+---
+
+# 11. Intellectual Property & Licensing
+
+Veklom Inc. identifies this repository as part of its technology portfolio. No patent protection or patent grant is implied unless explicitly documented. Repository usage is governed strictly by [LICENSE](./LICENSE). Commercial licensing: `anthony@veklom.com` · Legal: `legal@veklom.com`.
+
+---
+
+# 14. Machine & AI Discovery
+
+- **Manifest:** [`veklom.yaml`](./veklom.yaml)
+- **Agent Discovery:** `https://triad.veklom.com/.well-known/agent.json` · `https://triad.veklom.com/llms.txt`
+- **Discovery Boundary:** Public discovery metadata never grants execution authority, private source access, or permission to bypass authentication.
+
+---
+
+# 17. Roadmap
+
+- **Released:** `v2.0.0` Rust core, Go `triadd`, 64B SHM-WAL, 48B LUT guard, Stripe → KMS billing, Base Sepolia `TriadMerkleAnchor`, Windows & GCloud native packages.
+- **In Progress:** Authenticode release signing, independent security audit.
+- **Planned:** Base Mainnet multisig deployment, managed Canadian bare-metal cluster.
+
+---
+
+# 19. Federal Incorporation Disclaimer & Legal Notices
+
+Veklom Inc. is incorporated under the Canada Business Corporations Act (`CBCA #1846466-9`, Ontario). Federal incorporation does not constitute Government of Canada endorsement, regulatory certification, patent protection, trademark registration, automatic intellectual property transfer, or a guarantee of technical or commercial performance.
+
+Copyright © 2026 Veklom Inc. All rights reserved except as expressly permitted by [LICENSE](./LICENSE).
+
+---
+
+<div align="center">
+<strong>VEKLOM</strong><br/>
+Where Cloud Meets Its Private Side.<br/>
+Canadian Technology · Governed Execution · Sovereign Infrastructure<br/>
+<a href="https://veklom.com">https://veklom.com</a> · Standard: VGS-004 (1.0.0-draft) · Last Reviewed: 2026-12-28
+</div>

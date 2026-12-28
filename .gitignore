@@ -13,4 +13,6 @@ windows-native/*.dpapi.json
 bin/*.exe
 lib/*.dll
 lib/*.a
+**/__pycache__/
+
 

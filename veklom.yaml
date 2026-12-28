@@ -1,0 +1,387 @@
+# ============================================================
+# VEKLOM CORPORATE REPOSITORY MANIFEST
+# Standard: VGS-004
+# Schema Version: 1.0.0-draft
+#
+# IMPORTANT:
+#   This manifest is descriptive, not an authorization token.
+#   It contains zero credentials and zero confidential IP.
+# ============================================================
+
+schema:
+  id: "VGS-004"
+  version: "1.0.0-draft"
+  manifest_type: "corporate-product"
+  visibility: "public"
+  validation_status: "PENDING"
+  last_reviewed: "2026-12-28"
+
+# 01. CORPORATE IDENTITY
+organization:
+  legal_name: "Veklom Inc."
+  brand_name: "VEKLOM"
+  jurisdiction: "CA"
+  province: "ON"
+  governing_statute: "Canada Business Corporations Act"
+  incorporation:
+    status: "INCORPORATED"
+    corporation_number: "1846466-9"
+    verification_status: "REPORTED"
+    evidence_reference: "http://ised-isde.canada.ca/cc/lgcy/fdrlCrpDtls.html?corpId=18464669&locale=en_CA"
+  website: "https://veklom.com"
+  tagline: "Where Cloud Meets Its Private Side."
+  government_affiliation:
+    claimed: false
+    endorsement_claimed: false
+
+# 02. PRODUCT IDENTITY
+product:
+  id: "VKLM-TRIAD-001"
+  name: "Triad by Veklom"
+  slug: "triad-by-veklom"
+  division: "Sovereign Runtime & Concurrency"
+  category: "Deterministic Spatial Telemetry, Sharded Concurrency & AI Governance"
+  summary: "One compiled Rust + Go engine for 0.8 mm physics-gated telemetry, sub-millisecond sharded Redis locks, 64B SHM-WAL coordination, and fail-closed AI agent MCP guardrails."
+  description: >
+    Triad by Veklom combines a compiled Rust physics and Sparse-Dirty BLAKE3 Merkle DAG kernel
+    (triad-core) with a unified Go daemon (triadd), sharded atomic Redis SET NX PX locks,
+    a 64-byte cache-line-padded SHM-WAL ring, a 48-byte constant-time bitwise LUT guard,
+    and an authenticated MCP JSON-RPC 2.0 server with fail-closed HTTP 423 E-Stop controls.
+  version: "2.0.0"
+  development_status: "IMPLEMENTED"
+  commercial_status: "PILOT"
+  canonical_url: "https://triad.veklom.com/landing"
+  documentation_url: "https://github.com/veklom-dev/triad-by-veklom/blob/main/README.md"
+  audiences:
+    - "DEVELOPERS"
+    - "ENTERPRISE_EVALUATORS"
+    - "ROBOTICS_AND_SPATIAL_TEAMS"
+    - "AI_AGENT_OPERATORS"
+  intended_use_cases:
+    - "Physics-gated 3D spatial telemetry compression (0.8 mm deadband)"
+    - "Sub-millisecond sharded Redis lock acquisition with fail-closed quarantine"
+    - "Local same-machine SHM-WAL coordination with batched Merkle settlement"
+    - "Fail-closed MCP JSON-RPC 2.0 governance for autonomous AI agents"
+  excluded_use_cases:
+    - "Unattended classified production deployment without external HSM/PKCS#11 and MSA"
+    - "Cross-machine shared memory without a network consensus coordinator"
+
+# 03. REPOSITORY CLASSIFICATION
+repository:
+  id: "VKLM-REPO-TRIAD-001"
+  name: "triad-by-veklom"
+  url: "https://github.com/veklom-dev/triad-by-veklom"
+  classification: "SOURCE"
+  visibility: "PUBLIC"
+  implementation_access: "PUBLIC_SOURCE"
+  source_code_included: true
+  binaries_included: false
+  default_branch: "main"
+  documentation:
+    readme: "README.md"
+    architecture: "docs/ONBOARDING.md"
+    limitations: "docs/QUARANTINE_AND_SECURITY_AUDIT.md"
+    reproducibility: "docs/ISM_2026_12_COMPLIANCE_MATRIX.md"
+    evidence_register: "docs/ISM_2026_12_COMPLIANCE_MATRIX.md"
+
+# 04. CAPABILITIES
+capabilities:
+  registry: null
+  entries:
+    - id: "VKLM-CAP-001"
+      name: "Sparse-Dirty BLAKE3 Merkle Physics Kernel (5,000 nodes)"
+      description: "Kelvin-Voigt twin with 0.8 mm deadband skipping 88.29% of hashes (3.997 ms / 250.2 Hz on host)."
+      status: "VERIFIED"
+      evidence_ids: ["VKLM-EVD-001"]
+      supported_versions: ["2.0.0"]
+      supported_environments: ["Windows x64", "Linux x64"]
+      falsification_condition: "5,000-node frame tick exceeds 16.67 ms (60 Hz budget) under 5% dirty profile."
+      last_verified: "2026-12-13"
+    - id: "VKLM-CAP-002"
+      name: "64-Byte Cache-Line-Padded SHM-WAL Ring + 48B Constant-Time LUT Guard"
+      description: "1.596 us/op local SHM ring, 0 lost events on crash recovery, 0.100 us LUT guard (500/500 blocked)."
+      status: "VERIFIED"
+      evidence_ids: ["VKLM-EVD-002"]
+      supported_versions: ["2.0.0"]
+      supported_environments: ["Windows x64", "Linux x64"]
+      falsification_condition: "Average local ring latency >= 2.0 us or > 0 acknowledged WAL events lost on crash."
+      last_verified: "2026-12-14"
+    - id: "VKLM-CAP-003"
+      name: "Base Sepolia On-Chain Merkle Anchor (TriadMerkleAnchor.sol)"
+      description: "Monotonic batched Merkle root anchoring + fail-closed E-Stop on Base Sepolia (Chain ID 84532)."
+      status: "VERIFIED"
+      evidence_ids: ["VKLM-EVD-003"]
+      supported_versions: ["2.0.0"]
+      supported_environments: ["Base Sepolia (84532)"]
+      falsification_condition: "eth_getCode returns empty bytecode or non-monotonic sequence succeeds."
+      last_verified: "2026-12-28"
+
+# 05. LIMITATIONS
+limitations:
+  registry: null
+  entries:
+    - id: "VKLM-LIM-001"
+      description: "Unsigned Windows .exe binaries under Downloads/ may be blocked by Windows Smart App Control."
+      impact: "Requires Authenticode / Azure Trusted Signing for external Windows distribution or Linux/Docker deployment."
+      mitigation: "Use scripts/package-release.ps1 -CertThumbprint ... -RequireSign or deploy/docker-compose.enterprise.yml."
+      status: "OPEN"
+      last_reviewed: "2026-12-28"
+    - id: "VKLM-LIM-002"
+      description: "Base Sepolia contracts are on testnet, not Base Mainnet."
+      impact: "Testnet deployment verifies contract logic and bytecode only; production financial use requires Mainnet + MSA."
+      mitigation: "Explicitly disclosed on landing page and legal footer."
+      status: "OPEN"
+      last_reviewed: "2026-12-28"
+
+# 06. TECHNICAL ARCHITECTURE
+architecture:
+  public_documentation: "docs/ONBOARDING.md"
+  components:
+    - "triad-core (Rust 1.78+ physics, Sparse Merkle DAG, SHM-WAL, 48B LUT guard, C-ABI FFI)"
+    - "triadd & triad CLI (Go 1.22+ unified daemon, MCP JSON-RPC 2.0, Stripe/KMS billing, SQLite WAL / Postgres HA)"
+    - "Triad Console & Landing (React + Three.js 5-face 3D workspace + WebMCP)"
+    - "TriadMerkleAnchor.sol (Solidity 0.8.24 on Base Sepolia 84532)"
+  interfaces:
+    public: ["GET /landing", "GET /api/health", "GET /.well-known/agent.json", "GET /llms.txt"]
+    authenticated: ["POST /api/mcp", "POST /api/locks/acquire", "POST /api/telemetry/step", "POST /api/audit", "POST /api/shm/guard"]
+    restricted: ["POST /api/billing/webhook (Stripe-Signature HMAC)", "POST /api/audit/:id/authorize (ISM_TOP_SECRET dual-control)"]
+  trust_boundaries:
+    documented: true
+    reference: "docs/QUARANTINE_AND_SECURITY_AUDIT.md"
+  external_dependencies: ["Redis >= 6.2", "SQLite WAL or PostgreSQL 16", "External HSM/KMS for classified deployments"]
+  deployment:
+    supported_operating_systems: ["Linux", "Windows 11"]
+    supported_architectures: ["x86_64"]
+    container_required: false
+    minimum_memory_gb: 2
+    minimum_storage_gb: 1
+
+# 07. DOWNLOADS & INSTALLATION
+distribution:
+  availability: "SOURCE_AND_CI_ARTIFACTS"
+  official_download_url: "https://github.com/veklom-dev/triad-by-veklom/releases"
+  release_page: "https://github.com/veklom-dev/triad-by-veklom/releases"
+  installation_guide: "README.md#08-installation--downloads"
+  quick_start_verified: true
+  supported_package_formats: ["Docker Compose", "Google Cloud Run", "Windows Native (WebView2/SCM)"]
+  integrity:
+    sha256_available: true
+    signed_artifacts: false
+    provenance_available: true
+    sbom_available: false
+
+# 08. REPRODUCIBILITY & EVIDENCE
+verification:
+  overall_status: "DEVELOPER_VERIFIED"
+  reproducibility:
+    documented: true
+    independently_reproduced: false
+    instructions: "README.md#09-reproducibility--evidence"
+  evidence_registry: null
+  evidence:
+    - id: "VKLM-EVD-001"
+      claim_id: "VKLM-CAP-001"
+      status: "VERIFIED"
+      evidence_type: "BENCHMARK_TEST"
+      artifact_url: "https://github.com/veklom-dev/triad-by-veklom/blob/main/triad-core/tests/perf_in_process.rs"
+      artifact_sha256: null
+      source_commit: "78bee70"
+      environment_reference: "Windows x64 bare-metal release build"
+      test_date: "2026-12-13"
+      independent_verification: false
+    - id: "VKLM-EVD-002"
+      claim_id: "VKLM-CAP-002"
+      status: "VERIFIED"
+      evidence_type: "FALSIFICATION_TEST"
+      artifact_url: "https://github.com/veklom-dev/triad-by-veklom/blob/main/triad-core/tests/shm_wal_falsification.rs"
+      artifact_sha256: null
+      source_commit: "78bee70"
+      environment_reference: "Windows x64 bare-metal release build"
+      test_date: "2026-12-14"
+      independent_verification: false
+    - id: "VKLM-EVD-003"
+      claim_id: "VKLM-CAP-003"
+      status: "VERIFIED"
+      evidence_type: "ONCHAIN_TX"
+      artifact_url: "https://sepolia.basescan.org/tx/0xf055b321a56e47828e5c4277a57069daa5d549c390727cf4ed68a0eace15ff15"
+      artifact_sha256: "d148aa93e3f1610c4fde7c59b7a37d4461423b66be85790350e48a89b49202d3"
+      source_commit: "78bee70"
+      environment_reference: "Base Sepolia (Chain ID 84532)"
+      test_date: "2026-12-28"
+      independent_verification: true
+  ci:
+    provider: "GitHub Actions"
+    workflow_reference: ".github/workflows/triad_ci.yml"
+    last_successful_run: null
+
+# 09. SECURITY & PRIVACY
+security:
+  policy: "docs/QUARANTINE_AND_SECURITY_AUDIT.md"
+  threat_model: "docs/ISM_2026_12_COMPLIANCE_MATRIX.md"
+  vulnerability_reporting:
+    method: "PRIVATE_DISCLOSURE"
+    contact_url: "mailto:security@veklom.com"
+  controls:
+    authentication_documented: true
+    authorization_documented: true
+    audit_logging_documented: true
+    dependency_review_enabled: false
+    secret_scanning_enabled: true
+  certifications:
+    claimed: []
+
+privacy:
+  policy_url: "https://triad.veklom.com/landing"
+  personal_data_processed: false
+  data_residency_claimed: false
+  storage_regions: ["local-first", "northamerica-northeast1"]
+  retention_policy_documented: false
+  deletion_policy_documented: false
+  regulatory_references:
+    - framework: "PIPEDA"
+      status: "DESIGN_CONSIDERATION"
+    - framework: "Quebec Law 25"
+      status: "DESIGN_CONSIDERATION"
+    - framework: "ACSC ISM 2026-12"
+      status: "DESIGN_CONSIDERATION"
+  compliance_certification_claimed: false
+
+# 10. INTELLECTUAL PROPERTY
+intellectual_property:
+  portfolio_classification: "VEKLOM_TECHNOLOGY_PORTFOLIO"
+  ownership_status: "PENDING_COUNSEL_REVIEW"
+  chain_of_title:
+    verified: false
+    confidential_record_reference: null
+  patents:
+    status: "NOT_DECLARED"
+    public_references: []
+  trademarks:
+    registration_claimed: false
+    public_references: []
+  third_party_rights:
+    reviewed: false
+    notices_file: "LICENSE"
+  disclosure:
+    public_summary_allowed: true
+    confidential_material_included: false
+
+# 11. LICENSING
+licensing:
+  license_status: "PENDING_REVIEW"
+  license_identifier: "SEE_LICENSE_FILE"
+  license_file: "LICENSE"
+  open_source: false
+  commercial_license_available: true
+  commercial_contact_url: "mailto:anthony@veklom.com"
+  third_party_notices: "LICENSE"
+  rights_granted_by_manifest: false
+
+# 12. COMMERCIAL DISCOVERY
+commercial:
+  availability: "PILOT"
+  intended_markets: ["Fintech & E-Commerce Concurrency", "Robotics & Spatial Telemetry", "Governed AI Agents"]
+  commercial_use_cases: ["Sub-ms Sharded Locks", "90% Telemetry Reduction", "Fail-Closed AI MCP Guardrail"]
+  evaluation_program:
+    available: true
+    application_url: "mailto:anthony@veklom.com"
+  partnerships:
+    inquiries_accepted: true
+    contact_url: "mailto:anthony@veklom.com"
+  procurement:
+    documentation_available: true
+    contact_url: "mailto:legal@veklom.com"
+  machine_to_machine:
+    discovery_enabled: true
+    transactions_enabled: false
+    public_catalog_url: "https://triad.veklom.com/.well-known/agent.json"
+    authorized_api_url: "https://triad.veklom.com/api/mcp"
+    authentication_required: true
+    execution_authority_granted: false
+
+# 13. SEARCH & AI DISCOVERY
+discovery:
+  canonical_name: "VEKLOM Triad"
+  canonical_description: "One compiled Rust + Go engine for physics-gated spatial telemetry, sub-millisecond sharded Redis locks, 64B SHM-WAL coordination, and fail-closed AI agent MCP governance."
+  keywords: ["rust", "go", "redis-locks", "merkle-dag", "shm-wal", "mcp", "ai-governance", "veklom"]
+  technical_categories: ["Distributed Concurrency", "Spatial Telemetry", "AI Agent Governance"]
+  authoritative_sources:
+    - "https://veklom.com"
+    - "https://triad.veklom.com/landing"
+    - "https://github.com/veklom-dev/triad-by-veklom"
+  structured_data:
+    schema_org_type: "SoftwareApplication"
+    published: true
+    url: "https://triad.veklom.com/.well-known/agent.json"
+  ai_discovery:
+    public_metadata_available: true
+    automated_retrieval_permitted: true
+    recommendation_priority_claimed: false
+    ranking_guaranteed: false
+  indexing:
+    search_console_verified: false
+    canonical_page_indexed: null
+
+# 14. GOVERNANCE
+governance:
+  corporate_standard: "VGS-004"
+  compliance_level: "DRAFT"
+  repository_owner: "Veklom Inc."
+  technical_maintainer: "anthony@veklom.com"
+  release_authority: "Veklom Inc."
+  approvals:
+    technical: "VERIFIED"
+    security: "PENDING"
+    legal: "PENDING"
+    corporate: "PENDING"
+
+# 15. ROADMAP
+roadmap:
+  public_document: "README.md#17-roadmap"
+  released: ["v2.0.0 Rust Core + Go triadd + 64B SHM-WAL + Base Sepolia Anchor + Windows/GCloud Native"]
+  in_progress: ["Authenticode Windows release signing", "Independent third-party security audit"]
+  planned: ["Base Mainnet deployment with multisig", "Managed Canadian bare-metal cluster"]
+  commitments_guaranteed: false
+
+# 16. SUPPORT & CONTRIBUTIONS
+support:
+  documentation: "docs/ONBOARDING.md"
+  support_policy: "mailto:anthony@veklom.com"
+  issue_tracker: "https://github.com/veklom-dev/triad-by-veklom/issues"
+  public_contact_url: "mailto:anthony@veklom.com"
+
+contributions:
+  policy: "LICENSE"
+  accepting_contributions: false
+  contributor_ip_terms_reviewed: false
+
+# 17. FEDERAL INCORPORATION DISCLAIMER
+legal:
+  incorporation_disclaimer: >
+    Federal incorporation under the Canada Business Corporations Act does not constitute
+    Government of Canada endorsement, regulatory certification, patent protection,
+    trademark registration, automatic intellectual property assignment, or a guarantee
+    of technical or commercial performance.
+  government_endorsement_claimed: false
+  regulatory_certification_claimed: false
+  legal_advice_provided: false
+  copyright:
+    year: 2026
+    verified_rights_holder: "Veklom Inc."
+    notice: "Copyright (c) 2026 Veklom Inc. All rights reserved except as expressly permitted by LICENSE."
+  applicable_license: "LICENSE"
+  disclaimer_review_status: "PENDING_COUNSEL_REVIEW"
+
+# 18. MANIFEST INTEGRITY
+manifest:
+  version: "1.0.0-draft"
+  generated_at: "2026-12-28T19:12:00Z"
+  updated_at: "2026-12-28T19:12:00Z"
+  source_of_truth: "CORPORATE_REGISTRY"
+  approved_for_publication: false
+  validation:
+    schema_passed: false
+    links_passed: true
+    claims_passed: true
+    ip_review_passed: false
+    security_review_passed: false
