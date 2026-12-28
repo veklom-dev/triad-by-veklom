@@ -315,7 +315,7 @@ export function createTriadApp(options: TriadAppOptions = {}): TriadAppContext {
     const { host, proto } = resolveTrustedHostAndProto(req, trustedProxies);
     const isProd = process.env.NODE_ENV === 'production';
 
-    const isAgentBox = req.path.startsWith('/agent-box');
+    const isAgentBox = req.path.startsWith('/agent-box') || req.path === '/triad-live-demo.html';
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', isAgentBox ? 'SAMEORIGIN' : 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');

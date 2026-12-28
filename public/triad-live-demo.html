@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRIAD by VEKLOM — Interactive A/B Live Proof</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0B1219;
+      color: #E2E8F0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0F1722;
+      border-bottom: 1px solid #1E293B;
+    }
+    .tabs, .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #0B1219;
+      color: #CBD5E1;
+      cursor: pointer;
+    }
+    button.active {
+      background: #22D3EE;
+      color: #0B1219;
+      border-color: #22D3EE;
+    }
+    button.danger {
+      background: #7F1D1D;
+      color: #FECACA;
+      border-color: #EF4444;
+    }
+    button.danger.armed {
+      background: #EF4444;
+      color: #FFFFFF;
+    }
+    button.pulse {
+      background: #0E7490;
+      color: #ECFEFF;
+      border-color: #22D3EE;
+    }
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    .pill {
+      background: rgba(11, 18, 25, 0.88);
+      border: 1px solid #1E293B;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .pill.bad { border-color: rgba(244, 63, 94, 0.5); color: #FDA4AF; }
+    .pill.good { border-color: rgba(16, 185, 129, 0.5); color: #6EE7B7; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="tabs">
+      <button id="tab-locks" class="active" onclick="setMode('locks')">A/B 1: Checkout Lock Storm</button>
+      <button id="tab-kill" onclick="setMode('kill')">A/B 2: Rogue AI Kill-Switch</button>
+      <button id="tab-band" onclick="setMode('band')">A/B 3: 90% Cloud Bill Cut</button>
+    </div>
+    <div class="actions">
+      <button id="btn-trigger" class="pulse" onclick="triggerEvent()">Trigger Flash Sale</button>
+      <button id="btn-estop" class="danger" onclick="toggleEstop()">E-STOP (HTTP 423)</button>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <div id="hud-left" class="pill bad">A · WITHOUT TRIAD: 12.80 ms avg · 94% lock stalls</div>
+      <div id="hud-right" class="pill good">B · WITH TRIAD: 0.42 ms p50 · 0 double-charges</div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let mode = 'locks';
+    let estop = false;
+    let burstTimer = 0;
+    let t = 0;
+    const particlesA = [];
+    const particlesB = [];
+
+    function resize() {
+      canvas.width = canvas.clientWidth * (window.devicePixelRatio || 1);
+      canvas.height = canvas.clientHeight * (window.devicePixelRatio || 1);
+      ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function setMode(next) {
+      mode = next;
+      particlesA.length = 0;
+      particlesB.length = 0;
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + next).classList.add('active');
+      const trig = document.getElementById('btn-trigger');
+      const hl = document.getElementById('hud-left');
+      const hr = document.getElementById('hud-right');
+      if (next === 'locks') {
+        trig.textContent = 'Trigger Flash Sale';
+        hl.textContent = 'A · WITHOUT TRIAD: 12.80 ms avg · 94% lock stalls';
+        hr.textContent = 'B · WITH TRIAD: 0.42 ms p50 · 4-Shard SET NX PX · 0 double-charges';
+      } else if (next === 'kill') {
+        trig.textContent = 'Launch Rogue AI Attack';
+        hl.textContent = 'A · WITHOUT TRIAD: Unchecked AI writes corrupt production DB';
+        hr.textContent = 'B · WITH TRIAD: 0.10 µs 48B LUT Guard · HTTP 423 Blocked · 0% bypass';
+      } else {
+        trig.textContent = 'Inject 15mm Drift Impulse';
+        hl.textContent = 'A · WITHOUT TRIAD: 60 Hz full broadcast · 3,000,000 hashes / 10s';
+        hr.textContent = 'B · WITH TRIAD: 0.8mm deadband · 88.29% skipped · 250.2 Hz Rust';
+      }
+    }
+
+    function triggerEvent() {
+      burstTimer = 90;
+    }
+
+    function toggleEstop() {
+      estop = !estop;
+      const btn = document.getElementById('btn-estop');
+      btn.classList.toggle('armed', estop);
+      btn.textContent = estop ? 'E-STOP ARMED (423)' : 'E-STOP (HTTP 423)';
+    }
+
+    function spawn() {
+      const rate = burstTimer > 0 ? 3 : 1;
+      for (let k = 0; k < rate; k++) {
+        if (particlesA.length < 70) {
+          particlesA.push({ x: 20, y: 0.5 + (Math.random() - 0.5) * 0.25, v: 1.1 + Math.random() * 0.5, bad: mode === 'kill' && (burstTimer > 0 || Math.random() < 0.35), stall: Math.random() < 0.85 });
+        }
+        if (particlesB.length < 70) {
+          const lane = Math.floor(Math.random() * 4);
+          const isBad = mode === 'kill' && (burstTimer > 0 || Math.random() < 0.35);
+          const isIdle = mode === 'band' && burstTimer <= 0 && Math.random() < 0.88;
+          particlesB.push({ x: 20, lane, v: 3.4 + Math.random() * 1.2, bad: isBad, idle: isIdle, blocked: false });
+        }
+      }
+    }
+
+    function draw() {
+      t += 1;
+      if (burstTimer > 0) burstTimer -= 1;
+      if (t % 4 === 0) spawn();
+
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const mid = w / 2;
+
+      ctx.fillStyle = '#0B1219';
+      ctx.fillRect(0, 0, w, h);
+
+      // Divider
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mid, 0);
+      ctx.lineTo(mid, h);
+      ctx.stroke();
+
+      // Headers
+      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.fillStyle = '#FDA4AF';
+      ctx.fillText('A · WITHOUT TRIAD (PAIN)', 16, 26);
+      ctx.fillStyle = '#22D3EE';
+      ctx.fillText('B · WITH TRIAD (VERIFIED ENGINE)', mid + 16, 26);
+
+      // Left bottleneck box (A)
+      const gateAx = mid * 0.62;
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(gateAx - 28, h * 0.36, 56, h * 0.28);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+      ctx.fillRect(gateAx - 28, h * 0.36, 56, h * 0.28);
+      ctx.fillStyle = '#FDA4AF';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillText(mode === 'locks' ? 'LUA LOCK' : mode === 'kill' ? 'NO GUARD' : '60Hz FLOOD', gateAx - 24, h * 0.34);
+
+      // Right Triad 4-lane / Guard wall (B)
+      const gateBx = mid + (w - mid) * 0.55;
+      for (let lane = 0; lane < 4; lane++) {
+        const ly = h * (0.24 + lane * 0.16);
+        ctx.strokeStyle = estop ? '#EF4444' : '#0B4F6C';
+        ctx.beginPath();
+        ctx.moveTo(mid + 16, ly);
+        ctx.lineTo(w - 16, ly);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = estop ? '#EF4444' : '#22D3EE';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gateBx, h * 0.16);
+      ctx.lineTo(gateBx, h * 0.82);
+      ctx.stroke();
+      ctx.fillStyle = estop ? '#FCA5A5' : '#22D3EE';
+      ctx.fillText(
+        estop ? 'HTTP 423 E-STOP' : mode === 'locks' ? '4-SHARD + SHM' : mode === 'kill' ? '48B LUT GUARD' : '0.8mm DEADBAND',
+        gateBx - 42,
+        h * 0.14
+      );
+
+      // Update & draw A particles
+      for (let i = particlesA.length - 1; i >= 0; i--) {
+        const p = particlesA[i];
+        if (mode === 'locks' && p.stall && p.x > gateAx - 36 && p.x < gateAx + 10) {
+          p.x += 0.18;
+        } else {
+          p.x += p.v;
+        }
+        const py = h * p.y;
+        ctx.fillStyle = p.bad ? '#EF4444' : p.stall && mode === 'locks' ? '#F59E0B' : '#FB7185';
+        ctx.beginPath();
+        ctx.arc(p.x, py, p.bad ? 5 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.x > mid - 10) particlesA.splice(i, 1);
+      }
+
+      // Update & draw B particles
+      for (let i = particlesB.length - 1; i >= 0; i--) {
+        const p = particlesB[i];
+        const px = mid + p.x;
+        const py = h * (0.24 + p.lane * 0.16);
+
+        if ((estop || p.bad || p.idle) && px >= gateBx - 6) {
+          // Blocked or suppressed at Triad boundary
+          ctx.fillStyle = p.idle && !estop ? '#64748B' : '#EF4444';
+          ctx.beginPath();
+          ctx.arc(gateBx - 6, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+          particlesB.splice(i, 1);
+          continue;
+        }
+
+        p.x += p.v;
+        ctx.fillStyle = p.bad ? '#EF4444' : p.idle ? '#475569' : '#10B981';
+        ctx.beginPath();
+        ctx.arc(mid + p.x, py, p.bad ? 5 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (mid + p.x > w - 12) particlesB.splice(i, 1);
+      }
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

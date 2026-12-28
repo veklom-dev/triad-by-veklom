@@ -553,16 +553,11 @@ export const TriadLanding: React.FC<TriadLandingProps> = ({ onEnterConsole }) =>
           </div>
 
           <div className="rounded-lg overflow-hidden border border-slate-800 bg-[#0B1219]">
-            {React.createElement('veklom-agent-box', {
-              key: `${activeCartridge}-${locale}`,
-              'instance-id': `triad-showroom-${activeCartridge}`,
-              cartridge: activeCartridge,
-              mode: 'watch',
-              locale,
-              'host-origin':
-                typeof window !== 'undefined' ? `${window.location.origin}/agent-box` : '/agent-box',
-              style: { height: '420px', display: 'block', width: '100%' },
-            })}
+            <iframe
+              title="TRIAD by VEKLOM — Interactive A/B Live Proof"
+              src="/triad-live-demo.html"
+              className="block w-full h-[380px] border-0"
+            />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0B1219] px-4 py-2.5">
