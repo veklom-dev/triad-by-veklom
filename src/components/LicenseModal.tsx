@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { VeklomActivityCue } from '../kit/VeklomActivityCue';
 import { ISM_BASELINE_LABEL } from '../lib/triadApiCliSpec';
 import type {
   ComplianceStatusReport,
@@ -154,7 +155,11 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
               aria-label="Refresh onboarding preflight"
               title="Refresh preflight & compliance status"
             >
-              <RefreshCw className={`w-4 h-4 ${loadingStatus ? 'animate-spin' : ''}`} />
+              {loadingStatus ? (
+                <VeklomActivityCue kind="authority" condition="active" size={16} showCaption={false} />
+              ) : (
+                <RefreshCw className="w-4 h-4" />
+              )}
             </button>
             <button
               type="button"
