@@ -164,6 +164,7 @@ mod win32_ffi {
             lp_return_length: *mut u32,
         ) -> i32;
         fn AssignProcessToJobObject(h_job: Handle, h_process: Handle) -> i32;
+        fn GetCurrentProcess() -> Handle;
         fn CloseHandle(h_object: Handle) -> i32;
         fn GetLastError() -> u32;
     }
@@ -228,6 +229,12 @@ mod win32_ffi {
                 }
                 Ok(())
             }
+        }
+
+        /// Assigns the current process to this Job Object so the Windows kernel
+        /// enforces hard process/job memory limits for this daemon's entire lifetime.
+        pub fn assign_current_process(&self) -> Result<(), String> {
+            unsafe { self.assign_process_handle(GetCurrentProcess()) }
         }
 
         /// Queries the Windows kernel for the active Job Object extended limit state.
@@ -295,6 +302,10 @@ mod win32_ffi {
                 process_memory_limit_bytes,
                 job_memory_limit_bytes,
             })
+        }
+
+        pub fn assign_current_process(&self) -> Result<(), String> {
+            Ok(())
         }
 
         pub fn query_snapshot(&self) -> Result<JobMemorySnapshot, String> {
