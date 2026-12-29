@@ -7,6 +7,7 @@ pub mod physics;
 pub mod rcpt1330_guard;
 pub mod seked;
 pub mod shm_ring;
+pub mod win32_job_object;
 
 use thiserror::Error;
 
