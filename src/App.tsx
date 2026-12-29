@@ -28,6 +28,10 @@ import {
   deriveSekedPrimitivesFromTelemetry,
   evaluateSekedState,
 } from './engine/sekedKernel';
+import {
+  createCloudEdgeTriadState,
+  isLocalTriadBackend,
+} from './lib/edgeBridge';
 import type {
   ActiveLock,
   AuditRecord,
@@ -408,8 +412,15 @@ export default function App() {
     }
   }, []);
 
-  // Initial auth, license, preflight & live state hydration from backend
+  // Initial auth, license, preflight & live state hydration from backend (local) or Cloud Edge
   useEffect(() => {
+    if (!isLocalTriadBackend()) {
+      const edgeState = createCloudEdgeTriadState();
+      setNodes(edgeState.nodes);
+      setMetrics(edgeState.metrics);
+      setApiConnectionStatus('connected');
+      return;
+    }
     fetch('/api/auth/status')
       .then((r) => r.json())
       .then((st: OperatorAuthStatus) => setAuthStatus(st))
@@ -422,7 +433,7 @@ export default function App() {
 
   // Poll backend when Live triadd Engine mode is active (respects Freeze View snapshot hold)
   useEffect(() => {
-    if (dataSourceMode !== 'api') return;
+    if (!isLocalTriadBackend() || dataSourceMode !== 'api') return;
     let mounted = true;
     const poll = async () => {
       if (!isRunning || !mounted) return;
@@ -437,6 +448,7 @@ export default function App() {
 
   // Live Server-Sent Events (/api/stream) subscription (respects Freeze View snapshot hold)
   useEffect(() => {
+    if (!isLocalTriadBackend()) return;
     if (activeFace !== 'ingest' && dataSourceMode !== 'api' && !drawerOpen) return;
     const es = new EventSource('/api/stream');
     const handleEvent = (ev: MessageEvent) => {

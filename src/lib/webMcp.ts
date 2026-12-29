@@ -7,6 +7,8 @@
  * POST /api/mcp with scoped Bearer auth + fail-closed HTTP 423 E-Stop.
  */
 
+import { EDGE_API_BASE, isLocalTriadBackend } from './edgeBridge';
+
 interface WebMcpTool {
   name: string;
   description: string;
@@ -43,7 +45,8 @@ export function registerTriadWebMcp(): boolean {
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       execute: async () => {
-        const res = await fetch('/api/health').catch(() => null);
+        const url = isLocalTriadBackend() ? '/api/health' : `${EDGE_API_BASE}/api/telemetry`;
+        const res = await fetch(url).catch(() => null);
         const health = res ? await res.json().catch(() => ({})) : { status: 'unreachable' };
         return {
           provider: 'VEKLOM Inc. (CBCA #1846466-9 · Ontario, Canada)',
@@ -53,7 +56,7 @@ export function registerTriadWebMcp(): boolean {
             redisShardLockP50Ms: 0.42,
             physics5kNodesHz: 250.2,
           },
-          mcpEndpoint: '/api/mcp',
+          mcpEndpoint: isLocalTriadBackend() ? '/api/mcp' : `${EDGE_API_BASE}/api/mcp/tools`,
           authRequiredForWrites: true,
           health,
         };
@@ -84,7 +87,10 @@ export function registerTriadWebMcp(): boolean {
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       execute: async () => {
-        const res = await fetch('/api/billing/status').catch(() => null);
+        const url = isLocalTriadBackend()
+          ? '/api/billing/status'
+          : `${EDGE_API_BASE}/api/commerce/business-plan`;
+        const res = await fetch(url).catch(() => null);
         return res && res.ok ? res.json() : { status: 'self_hosted_mode', contact: 'founder@veklom.com' };
       },
     },
