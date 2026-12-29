@@ -188,7 +188,9 @@ export class TriadCoreBridge {
   }
 
   private async spawnProcess(): Promise<void> {
-    const resolvedBin = resolveTriadCoreBinaryPath(this.explicitBin, this.env);
+    const wslBin = (this.env.TRIAD_CORE_WSL_BIN || '').trim();
+    const useWsl = process.platform === 'win32' && wslBin.length > 0;
+    const resolvedBin = useWsl ? `wsl.exe:${wslBin}` : resolveTriadCoreBinaryPath(this.explicitBin, this.env);
     this.binaryPath = resolvedBin;
     if (!resolvedBin) {
       const configured = (this.explicitBin || this.env.TRIAD_CORE_BIN || '').trim();
@@ -212,10 +214,15 @@ export class TriadCoreBridge {
     }
     this.restartTimestamps.push(now);
 
-    const child = spawn(resolvedBin, [], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    const child = useWsl
+      ? spawn('wsl.exe', ['-e', wslBin], {
+          stdio: ['pipe', 'pipe', 'pipe'],
+          windowsHide: true,
+        })
+      : spawn(resolvedBin, [], {
+          stdio: ['pipe', 'pipe', 'pipe'],
+          windowsHide: true,
+        });
 
     this.child = child;
     const rl = readline.createInterface({ input: child.stdout, crlfDelay: Infinity });
