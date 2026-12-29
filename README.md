@@ -39,7 +39,7 @@
 
 Corporate identity verification:
 - Legal name: **Veklom Inc.**
-- Incorporation number: **CBCA #1846466-9** (CRA BN: `731336178 RC0001`)
+- Incorporation number: **CBCA #1846466-9**
 - Corporate record reference: [Corporations Canada Federal Search (#18464669)](http://ised-isde.canada.ca/cc/lgcy/fdrlCrpDtls.html?corpId=18464669&locale=en_CA)
 - Verification date: `2026-12-28`
 
@@ -70,7 +70,7 @@ Triad by Veklom is a compiled Rust + Go sovereign execution engine that solves t
 | Spatial Telemetry Compression | 0.8 mm Kelvin-Voigt deadband + Sparse-Dirty BLAKE3 Merkle (`3.997 ms` / `250.2 Hz` @ 5,000 nodes; `88.29%` hashes skipped) | [`triad-core/tests/perf_in_process.rs`](./triad-core/tests/perf_in_process.rs) |
 | Local Hot-Path + Crash Durability | 64B cache-line-padded SHM-WAL ring (`1.596 µs/op`, `626k ops/s`, `0` events lost on crash, `1,000:1` Merkle batching) | [`triad-core/tests/shm_wal_falsification.rs`](./triad-core/tests/shm_wal_falsification.rs) |
 | Distributed Lock Concurrency | Sharded atomic `SET NX PX` (`0.42 ms p50`, `0` double-acquires in 20-way race, fail-closed `HTTP 503`) | [`scripts/chaos-and-stress-harness.ts`](./scripts/chaos-and-stress-harness.ts) |
-| Fail-Closed AI & On-Chain Proof | 48B constant-time LUT (`0.100 µs p99`, `500/500` blocked) + `HTTP 423` E-Stop + Base Sepolia `TriadMerkleAnchor` | [`0xf055b321…ff15`](https://sepolia.basescan.org/tx/0xf055b321a56e47828e5c4277a57069daa5d549c390727cf4ed68a0eace15ff15) |
+| Fail-Closed AI & On-Chain Proof | 48B constant-time LUT (`0.100 µs p99`, `500/500` blocked) + `HTTP 423` E-Stop + Base Sepolia `TriadMerkleAnchor` | [`tx 0xf055b321…ff15` → `0x3B84…5B09F`](https://sepolia.basescan.org/tx/0xf055b321a56e47828e5c4277a57069daa5d549c390727cf4ed68a0eace15ff15) |
 
 *No competitive superiority is implied without documented comparative testing.*
 

@@ -46,7 +46,7 @@ export function registerTriadWebMcp(): boolean {
         const res = await fetch('/api/health').catch(() => null);
         const health = res ? await res.json().catch(() => ({})) : { status: 'unreachable' };
         return {
-          provider: 'VEKLOM Inc. (CBCA #1846466-9 · CRA BN 731336178 RC0001 · Ontario, Canada)',
+          provider: 'VEKLOM Inc. (CBCA #1846466-9 · Ontario, Canada)',
           sla: {
             shmWalUs: 1.596,
             lutGuardP99Us: 0.1,

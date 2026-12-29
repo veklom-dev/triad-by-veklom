@@ -125,10 +125,10 @@ const COPY = {
     pilotBtn: 'Book a Pilot / Request Key',
     legalHeading: 'VEKLOM Inc. — Corporate, Intellectual Property & Legal Compliance Notice',
     legalBody:
-      'VEKLOM Inc. is a Canadian federally incorporated corporation (CBCA #1846466-9, Ontario · CRA BN 731336178 RC0001). Triad by Veklom, VEKLOM, and the VEKLOM Master Mark are proprietary trademarks and intellectual property of VEKLOM Inc. All software, compiled binaries, smart contracts, and documentation are licensed, not sold, and protected under Canadian and international copyright, trade secret, and intellectual property laws. Unauthorized copying, reverse engineering, or resale is strictly prohibited.',
+      'VEKLOM Inc. is a Canadian federally incorporated corporation (CBCA #1846466-9, Ontario). Triad by Veklom, VEKLOM, and the VEKLOM Master Mark are proprietary trademarks and intellectual property of VEKLOM Inc. All software, compiled binaries, smart contracts, and documentation are licensed, not sold, and protected under Canadian and international copyright, trade secret, and intellectual property laws. Unauthorized copying, reverse engineering, or resale is strictly prohibited.',
     privacyBody:
       'Privacy, Data Sovereignty & Assurance Boundary (PIPEDA / Quebec Law 25): Triad is engineered for local-first, customer-controlled deployment. VEKLOM Inc. does not collect, sell, or train AI models on customer telemetry or operational data. Base Sepolia testnet contracts are provided for public verification and pilot testing; production financial or classified deployments require an executed Enterprise Master Services Agreement (MSA) and real hardware KMS/HSM attestation.',
-    copyright: '© 2026 VEKLOM Inc. (CBCA #1846466-9 · CRA BN 731336178 RC0001 · Ontario, Canada). All Rights Reserved.',
+    copyright: '© 2026 VEKLOM Inc. (CBCA #1846466-9 · Ontario, Canada). All Rights Reserved.',
   },
   'fr-CA': {
     navCta: 'Essayer la démo',
@@ -171,10 +171,10 @@ const COPY = {
     pilotBtn: 'Demander un projet pilote',
     legalHeading: 'VEKLOM Inc. — Avis corporatif, propriété intellectuelle et conformité légale',
     legalBody:
-      'VEKLOM Inc. est une société par actions fédérale canadienne (LCSA / CBCA n° 1846466-9, Ontario · NE ARC 731336178 RC0001). Triad par Veklom, VEKLOM et l’emblème officiel VEKLOM sont des marques et propriétés intellectuelles exclusives de VEKLOM Inc. Tous les logiciels, binaires compilés, contrats intelligents et documents sont concédés sous licence, non vendus, et protégés par les lois canadiennes et internationales sur le droit d’auteur et les secrets commerciaux.',
+      'VEKLOM Inc. est une société par actions fédérale canadienne (LCSA / CBCA n° 1846466-9, Ontario). Triad par Veklom, VEKLOM et l’emblème officiel VEKLOM sont des marques et propriétés intellectuelles exclusives de VEKLOM Inc. Tous les logiciels, binaires compilés, contrats intelligents et documents sont concédés sous licence, non vendus, et protégés par les lois canadiennes et internationales sur le droit d’auteur et les secrets commerciaux.',
     privacyBody:
       'Confidentialité, souveraineté des données et limite d’assurance (LPRPDE / Loi 25 du Québec) : Triad est conçu pour un déploiement local sous contrôle exclusif du client. VEKLOM Inc. ne collecte, ne vend ni n’entraîne de modèles IA sur vos données opérationnelles. Les contrats sur le réseau de test Base Sepolia servent à la vérification publique; tout déploiement financier ou classifié en production requiert un contrat-cadre d’entreprise (MSA) et une attestation matérielle KMS/HSM réelle.',
-    copyright: '© 2026 VEKLOM Inc. (LCSA / CBCA n° 1846466-9 · NE ARC 731336178 RC0001 · Ontario, Canada). Tous droits réservés.',
+    copyright: '© 2026 VEKLOM Inc. (LCSA / CBCA n° 1846466-9 · Ontario, Canada). Tous droits réservés.',
   },
 } as const;
 
