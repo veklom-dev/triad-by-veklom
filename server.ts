@@ -692,6 +692,106 @@ export function createTriadApp(options: TriadAppOptions = {}): TriadAppContext {
     return;
   });
 
+  // --- STRIPE BILLING STATUS, CHECKOUT & SIGNED WEBHOOK (ENV-CONFIGURED) ---
+  app.get('/api/billing/status', (_req, res) => {
+    const stripeKeySet = Boolean((process.env.STRIPE_SECRET_KEY || '').trim());
+    const webhookSet = Boolean((process.env.STRIPE_WEBHOOK_SECRET || '').trim());
+    const proSeat = (process.env.STRIPE_PRICE_PRO_SEAT || process.env.STRIPE_PRICE_PRO || '').trim();
+    const proTeam = (process.env.STRIPE_PRICE_PRO_TEAM || process.env.STRIPE_PRICE_SCALE || '').trim();
+    const enterprise = (process.env.STRIPE_PRICE_ENTERPRISE || '').trim();
+    res.json({
+      schema: 'veklom.triad-billing-status.v1',
+      mode: (process.env.STRIPE_SECRET_KEY || '').startsWith('sk_live_') ? 'live' : 'test',
+      stripeConfigured: stripeKeySet,
+      webhookConfigured: webhookSet,
+      tiers: [
+        { id: 'free', name: 'VEKLOM Sovereign Free', priceId: (process.env.STRIPE_PRICE_FREE || '').trim() || null, configured: true },
+        { id: 'pro_seat', name: 'VEKLOM Pro Team (Seat)', priceId: proSeat || null, configured: Boolean(proSeat) },
+        { id: 'pro_team', name: 'VEKLOM Pro Team (Bundle)', priceId: proTeam || null, configured: Boolean(proTeam) },
+        { id: 'enterprise', name: 'VEKLOM Sovereign Enterprise', priceId: enterprise || null, configured: Boolean(enterprise) },
+      ],
+      webhookPaths: ['/api/stripe/webhook', '/api/billing/webhook'],
+    });
+  });
+
+  app.post('/api/billing/checkout', async (req, res) => {
+    const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
+    if (!stripeKey) {
+      return res.status(503).json({
+        error: 'Stripe billing not yet configured on this node (set STRIPE_SECRET_KEY and STRIPE_PRICE_* in .env).',
+      });
+    }
+    const tier = String(req.body?.tier || 'pro_seat').toLowerCase();
+    const priceMap: Record<string, string | undefined> = {
+      pro: process.env.STRIPE_PRICE_PRO_SEAT || process.env.STRIPE_PRICE_PRO,
+      pro_seat: process.env.STRIPE_PRICE_PRO_SEAT || process.env.STRIPE_PRICE_PRO,
+      scale: process.env.STRIPE_PRICE_PRO_TEAM || process.env.STRIPE_PRICE_SCALE,
+      pro_team: process.env.STRIPE_PRICE_PRO_TEAM || process.env.STRIPE_PRICE_SCALE,
+      enterprise: process.env.STRIPE_PRICE_ENTERPRISE,
+    };
+    const priceId = (priceMap[tier] || '').trim();
+    if (!priceId) {
+      return res.status(400).json({ error: `Stripe Price ID not configured for tier '${tier}'.` });
+    }
+    const successUrl = (process.env.STRIPE_SUCCESS_URL || 'https://triad.veklom.com/landing?checkout=success').trim();
+    const cancelUrl = (process.env.STRIPE_CANCEL_URL || 'https://triad.veklom.com/landing?checkout=cancel').trim();
+    const form = new URLSearchParams({
+      mode: 'subscription',
+      'line_items[0][price]': priceId,
+      'line_items[0][quantity]': '1',
+      allow_promotion_codes: 'true',
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      'metadata[product]': 'triad-by-veklom',
+      'metadata[tier]': tier,
+    });
+    try {
+      const upstream = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${stripeKey}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: form.toString(),
+      });
+      const data = await upstream.json();
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({ error: data?.error?.message || 'Stripe checkout session creation failed.' });
+      }
+      return res.json({ url: data.url, sessionId: data.id, tier });
+    } catch (err) {
+      return res.status(502).json({ error: err instanceof Error ? err.message : 'Stripe upstream unreachable.' });
+    }
+  });
+
+  const handleStripeWebhook = (req: express.Request, res: express.Response) => {
+    const secret = (process.env.STRIPE_WEBHOOK_SECRET || '').trim();
+    if (!secret) {
+      return res.status(503).json({ error: 'STRIPE_WEBHOOK_SECRET not configured (fail-closed).' });
+    }
+    const sigHeader = String(req.headers['stripe-signature'] || '');
+    if (!sigHeader) {
+      return res.status(400).json({ error: 'Missing Stripe-Signature header.' });
+    }
+    const parts = Object.fromEntries(sigHeader.split(',').map((kv) => kv.split('=')));
+    const timestamp = parts['t'];
+    const v1 = parts['v1'];
+    if (!timestamp || !v1) {
+      return res.status(400).json({ error: 'Malformed Stripe-Signature header.' });
+    }
+    const payload = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+    const expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${payload}`).digest('hex');
+    const a = Buffer.from(v1, 'utf8');
+    const b = Buffer.from(expected, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return res.status(401).json({ error: 'Invalid Stripe-Signature HMAC.' });
+    }
+    const eventType = String((req.body as { type?: string })?.type || 'unknown');
+    return res.json({ received: true, eventType, verified: true });
+  };
+  app.post('/api/stripe/webhook', handleStripeWebhook);
+  app.post('/api/billing/webhook', handleStripeWebhook);
+
   // --- RCPT-1428 LIVE KERNEL MEMORY & JOB OBJECT TELEMETRY ---
   app.get('/api/kernel/memory', (_req, res) => {
     const totalBytes = os.totalmem();
