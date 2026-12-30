@@ -729,6 +729,25 @@ export function createTriadApp(options: TriadAppOptions = {}): TriadAppContext {
   });
 
   // --- ENGINE HEALTH, COMPLIANCE, DB & SPEC ---
+  app.get('/health', (_req, res) => {
+    const kmsHealth = resolveKms().health();
+    const database = verifyDatabaseHealth();
+    const redisStatus = redisLocks.status();
+    const coreStatus = engineBridge.status();
+    const ok = database.status === 'ok';
+    return res.status(ok ? 200 : 503).json({
+      ok,
+      status: ok ? 'ok' : 'degraded',
+      name: 'triad-engine',
+      uptimeSec: Math.round(process.uptime()),
+      database: database.status,
+      kmsReady: kmsHealth.ready,
+      redisReady: redisStatus.ready,
+      coreReady: coreStatus.ready,
+      detailEndpoint: '/api/health',
+    });
+  });
+
   app.get('/api/health', async (req, res) => {
     const kms = resolveKms();
     const kmsHealth = kms.health();
