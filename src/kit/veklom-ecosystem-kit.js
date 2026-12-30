@@ -459,7 +459,7 @@ export function getOrCreateMeterKey() {
   try {
     const existing = localStorage.getItem("veklom_meter_key");
     if (existing && existing.startsWith("vis_")) return existing;
-    const fresh = "vis_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+    const fresh = "vis_" + (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""));
     localStorage.setItem("veklom_meter_key", fresh);
     return fresh;
   } catch {
