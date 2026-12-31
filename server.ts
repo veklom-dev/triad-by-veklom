@@ -662,7 +662,7 @@ export function createTriadApp(options: TriadAppOptions = {}): TriadAppContext {
         });
       }
       const kms = resolveKms();
-      const nowSec = Math.floor(Date.now() / 1000);
+      const nowMs = Date.now();
       const token = await issueSignedLicenseToken(
         {
           jti: `sandbox-${crypto.randomUUID()}`,
@@ -674,8 +674,8 @@ export function createTriadApp(options: TriadAppOptions = {}): TriadAppContext {
           mcpEnabled: false,
           customAuditRules: false,
           iss: 'triad-sandbox-onboard',
-          iat: nowSec,
-          exp: nowSec + 7 * 24 * 3600,
+          iat: nowMs,
+          exp: nowMs + 7 * 24 * 3600 * 1000,
         },
         kms
       );
