@@ -55,6 +55,7 @@ import {
   resolveTrustedHostAndProto,
   revokeOperatorToken,
   signOperatorToken,
+  issueSignedLicenseToken,
   verifySignedLicenseToken,
 } from './server/auth.js';
 import {
@@ -645,6 +646,64 @@ export function createTriadApp(options: TriadAppOptions = {}): TriadAppContext {
       return res.status(400).json({
         valid: false,
         error: `Invalid or malformed license entitlement request: ${(err as Error).message}`,
+      });
+    }
+  });
+
+  // 1-Click Free Sandbox Provisioning (developer_free tier only; zero privilege escalation)
+  app.post('/api/onboard/sandbox', async (_req, res) => {
+    try {
+      if (serverLicenseState.tier !== 'unprovisioned' && serverLicenseState.tier !== 'developer_free') {
+        return res.json({
+          valid: true,
+          alreadyProvisioned: true,
+          license: serverLicenseState,
+          status: licenseStateToStatus(serverLicenseState),
+        });
+      }
+      const kms = resolveKms();
+      const nowSec = Math.floor(Date.now() / 1000);
+      const token = await issueSignedLicenseToken(
+        {
+          jti: `sandbox-${crypto.randomUUID()}`,
+          tier: 'developer_free',
+          label: 'VEKLOM Sovereign Free Sandbox',
+          unlockedFaces: ['swarm', 'fintech', 'spatial', 'audit', 'ingest'],
+          maxNodes: 24,
+          shardCount: 4,
+          mcpEnabled: false,
+          customAuditRules: false,
+          iss: 'triad-sandbox-onboard',
+          iat: nowSec,
+          exp: nowSec + 7 * 24 * 3600,
+        },
+        kms
+      );
+      const verified = await verifySignedLicenseToken(token, 'sandbox-1click', kms);
+      if (!verified.valid) {
+        return res.status(500).json({ valid: false, error: verified.error });
+      }
+      saveLicenseGrantToDb(verified.grant);
+      serverLicenseState = verified.licenseState;
+      persistWorkspace();
+      pushServerLog({
+        id: `sandbox-act-${crypto.randomUUID()}`,
+        timestamp: nowIso(),
+        type: 'system',
+        operation: 'SANDBOX-ACTIVATE',
+        key: verified.grant.tokenId,
+        strategy: 'SYSTEM',
+        message: `Activated 1-click Free Sandbox (${verified.grant.tokenId}, 24 nodes, 4 shards).`,
+      });
+      return res.json({
+        valid: true,
+        license: serverLicenseState,
+        status: licenseStateToStatus(serverLicenseState),
+      });
+    } catch (err) {
+      return res.status(500).json({
+        valid: false,
+        error: `Sandbox provisioning failed: ${(err as Error).message}`,
       });
     }
   });

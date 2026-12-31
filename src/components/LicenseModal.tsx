@@ -124,6 +124,27 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
     }
   };
 
+  const activateFreeSandbox = async () => {
+    setSubmitting(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/onboard/sandbox', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        setErrorMsg(data.error || 'Unable to activate Free Sandbox.');
+      } else {
+        onActivateLicense(data.license as LicenseState);
+        setSuccessMsg(`Free Sandbox activated: ${(data.license as LicenseState).label}`);
+        await fetchLiveOnboardingStatus();
+      }
+    } catch {
+      setErrorMsg('Unable to reach /api/onboard/sandbox.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const activeTier = serverStatus?.tier ?? currentLicense.tier;
   const activeLabel = serverStatus?.label ?? currentLicense.label;
   const activeFaces = serverStatus?.unlockedFaces ?? currentLicense.unlockedFaces;
@@ -211,6 +232,28 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
               </div>
             )}
           </div>
+
+          {/* 1-Click Free Sandbox Activation (Zero Manual Token Friction) */}
+          {!isProvisioned && (
+            <div className="bg-cyan-950/25 border border-cyan-500/35 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-cyan-200">
+                  Instant Start · VEKLOM Sovereign Free Sandbox
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Activate 24 nodes, 4 Redis shards, and all 5 live faces with 1 click — no manual token required.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={activateFreeSandbox}
+                disabled={submitting}
+                className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer"
+              >
+                {submitting ? 'Activating...' : 'Start Free Sandbox (1-Click)'}
+              </button>
+            </div>
+          )}
 
           {/* KMS-Signed Entitlement Token Activation Form */}
           <form onSubmit={validateAndApply} className="space-y-2.5">
